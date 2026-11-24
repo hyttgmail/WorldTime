@@ -18,7 +18,9 @@ final class AppModel {
     func showMainWindow(selecting city: City? = nil) {
         if let city { window.selection = [city.id] }
         openMainWindow?()
-        NSApp.activate()
+        // Called from the menu bar item or the Dock menu, when another app is usually in front.
+        // A plain `activate()` only asks for activation, and the window opens behind that app.
+        NSApp.activate(ignoringOtherApps: true)
     }
 }
 

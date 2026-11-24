@@ -65,12 +65,14 @@ struct AppCommands: Commands {
             Button("Back to Now") { model.reset() }
                 .keyboardShortcut("t")
                 .disabled(!model.isPreviewing)
+            // Off while the search field of the Add City popover is in use: there Command-arrows
+            // move the insertion point, and a menu shortcut would take them first.
             Button("Earlier") { model.shift(by: -60) }
                 .keyboardShortcut(.leftArrow)
-                .disabled(model.offsetMinutes <= -TimelineScale.rangeMinutes)
+                .disabled(model.showingPicker || model.offsetMinutes <= -TimelineScale.rangeMinutes)
             Button("Later") { model.shift(by: 60) }
                 .keyboardShortcut(.rightArrow)
-                .disabled(model.offsetMinutes >= TimelineScale.rangeMinutes)
+                .disabled(model.showingPicker || model.offsetMinutes >= TimelineScale.rangeMinutes)
             Divider()
         }
         // The way back to the window once it is closed: a single-window scene gets no entry of
