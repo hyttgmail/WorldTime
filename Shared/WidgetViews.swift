@@ -27,10 +27,6 @@ enum WidgetMetrics {
     static let homePadding: CGFloat = 12
 }
 
-enum Palette {
-    static let accent = Color.orange
-}
-
 /// Root view that picks the layout for a family. `family` is passed in (not read from the
 /// environment) so the app can render every layout for previews and snapshots.
 struct WorldTimeWidgetView: View {

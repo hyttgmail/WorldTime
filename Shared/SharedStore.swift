@@ -18,7 +18,12 @@ enum SharedStore {
     }
 
     static var defaults: UserDefaults {
-        UserDefaults(suiteName: appGroupID) ?? .standard
+        #if os(macOS)
+        // The Mac app has no widget extension to share with, so it has no App Group.
+        return .standard
+        #else
+        return UserDefaults(suiteName: appGroupID) ?? .standard
+        #endif
     }
 
     static var isAppGroupAvailable: Bool {

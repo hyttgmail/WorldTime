@@ -41,6 +41,14 @@ enum TimeMath {
         return f
     }
 
+    /// Drops the cached formatters. An iOS app restarts when the locale changes; the Mac app runs for
+    /// days and calls this when the user switches between 12- and 24-hour time.
+    static func resetFormatters() {
+        cacheLock.lock()
+        cache.removeAll()
+        cacheLock.unlock()
+    }
+
     /// "9:41" in 12-hour locales, "21:41" in 24-hour locales (no AM/PM marker).
     static func clock(_ date: Date, _ tz: TimeZone) -> String {
         formatter(uses12Hour ? "h:mm" : "HH:mm", tz, template: false).string(from: date)
