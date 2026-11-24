@@ -41,6 +41,9 @@ struct ScrubberPanel: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
         .glassPanel(cornerRadius: 30)
+        // On wide windows (iPad, the unfolded iPhone Duo) keep the panel at a comfortable
+        // width, centered, instead of stretching edge to edge. No effect on iPhone widths.
+        .frame(maxWidth: 560)
         .padding(.horizontal, 12)
         .padding(.bottom, 4)
         .animation(.snappy, value: isPreviewing)
