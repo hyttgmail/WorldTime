@@ -145,7 +145,6 @@ struct TimelineStrip: View {
 struct TimelineScaleHeader: View {
     let now: Date
     @EnvironmentObject private var model: WindowModel
-    @Environment(\.layoutDirection) private var direction
 
     static let height: CGFloat = 22
 
@@ -153,7 +152,8 @@ struct TimelineScaleHeader: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let target = now.addingTimeInterval(TimeInterval(model.offsetMinutes) * 60)
-            let position = TimelineScale.x(TimelineScale.fraction(offsetMinutes: model.offsetMinutes), width: width, direction: direction)
+            // From the leading edge, which is what `position` counts from in either direction.
+            let position = CGFloat(TimelineScale.fraction(offsetMinutes: model.offsetMinutes)) * width
             ZStack {
                 HStack {
                     edgeLabel(now.addingTimeInterval(TimeInterval(-TimelineScale.rangeMinutes) * 60))

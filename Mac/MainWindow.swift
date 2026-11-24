@@ -10,6 +10,9 @@ struct MainWindow: View {
     @Environment(\.undoManager) private var undoManager
     @Environment(\.openWindow) private var openWindow
     @Environment(\.layoutDirection) private var direction
+    #if DEBUG
+    @Environment(\.openSettings) private var openSettings
+    #endif
 
     /// Where the timeline column sits, measured from the rows so the scale above lines up with them.
     @State private var stripFrame = CGRect.zero
@@ -35,6 +38,10 @@ struct MainWindow: View {
         .frame(minWidth: 640, minHeight: 260)
         .onAppear {
             AppModel.shared.openMainWindow = { [openWindow] in openWindow(id: Self.windowID) }
+            #if DEBUG
+            // Screenshot hook: -demoOpenSettings YES
+            if UserDefaults.standard.bool(forKey: "demoOpenSettings") { openSettings() }
+            #endif
         }
     }
 
@@ -44,10 +51,12 @@ struct MainWindow: View {
     /// window: its bottom edge is often off screen on a Mac.
     private func scale(now: Date) -> some View {
         GeometryReader { proxy in
-            let origin = proxy.frame(in: .named(Self.space)).minX
+            // Frames are measured from the left edge; `position` counts from the leading edge.
+            let fromLeft = stripFrame.midX - proxy.frame(in: .named(Self.space)).minX
+            let x = direction == .rightToLeft ? proxy.size.width - fromLeft : fromLeft
             TimelineScaleHeader(now: now)
                 .frame(width: max(stripFrame.width, 1))
-                .position(x: stripFrame.midX - origin, y: proxy.size.height / 2)
+                .position(x: x, y: proxy.size.height / 2)
                 .opacity(stripFrame.width > 0 ? 1 : 0)
         }
         .frame(height: TimelineScaleHeader.height)
