@@ -79,43 +79,79 @@ enum TimeMath {
         return Int((a.timeIntervalSince(b) / 86_400).rounded())
     }
 
+    // MARK: Day words, signed numbers and durations
+    // All system-formatted, so every language gets its own words, digits and units.
+
+    private static let relativeDay: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = .current
+        f.timeZone = .autoupdatingCurrent
+        f.dateStyle = .medium
+        f.timeStyle = .none
+        f.doesRelativeDateFormatting = true
+        // Finnish, French and others write these words in lower case mid-sentence; ours start a line.
+        f.formattingContext = .beginningOfSentence
+        return f
+    }()
+
+    /// "Today" / "Tomorrow" / "Yesterday" in the system's words; days further away as "+2" / "−2".
     static func dayLabel(_ offset: Int) -> String {
-        switch offset {
-        case 0: return String(localized: "Today")
-        case 1: return String(localized: "Tomorrow")
-        case -1: return String(localized: "Yesterday")
-        default: return offset > 0 ? "+\(offset)" : "\(offset)"
-        }
+        // The relative formatter spells out a full date beyond these three days.
+        guard abs(offset) <= 1 else { return signed(offset) }
+        // Calendar arithmetic rather than 86,400 seconds: a day is 23 or 25 hours long at a DST change.
+        let day = Calendar.autoupdatingCurrent.date(byAdding: .day, value: offset, to: Date()) ?? Date()
+        return relativeDay.string(from: day)
+    }
+
+    /// The locale's plus and minus signs; a hyphen-minus becomes a true minus sign. Right-to-left
+    /// locales include a mark that keeps the sign on the correct side of the number, and Hebrew's
+    /// is a left-to-right mark: a label that starts with it ("+3 שע׳ ו15 דק׳") would be laid out
+    /// left to right, so those languages lead with a right-to-left mark.
+    private static let signs: (plus: String, minus: String) = {
+        let f = NumberFormatter()
+        f.locale = .current
+        let lead = Locale.current.language.characterDirection == .rightToLeft ? "\u{200F}" : ""
+        return (lead + (f.plusSign ?? "+"), lead + (f.minusSign ?? "−").replacingOccurrences(of: "-", with: "−"))
+    }()
+
+    /// "+1" / "−2" in the locale's digits.
+    static func signed(_ value: Int) -> String {
+        (value < 0 ? signs.minus : signs.plus) + abs(value).formatted(.number.grouping(.never))
     }
 
     /// Offset from the device time zone at `date`, e.g. "+8h", "−9:30", "±0".
     static func offsetLabel(_ date: Date, _ tz: TimeZone, reference: TimeZone = .current) -> String {
         let diff = tz.secondsFromGMT(for: date) - reference.secondsFromGMT(for: date)
-        if diff == 0 { return "±0" }
-        let sign = diff > 0 ? "+" : "−"
-        let minutes = abs(diff) / 60
-        let h = minutes / 60, m = minutes % 60
-        if m == 0 { return L10n.isChinese ? "\(sign)\(h)小时" : "\(sign)\(h)h" }
-        return "\(sign)\(h):" + String(format: "%02d", m)
+        if diff == 0 { return "±" + 0.formatted() }
+        let sign = diff > 0 ? signs.plus : signs.minus
+        let span = Duration.seconds(abs(diff))
+        // Whole hours read "8h" / "8小时" / "8 ч"; half- and quarter-hour zones stay compact as "9:30".
+        if diff % 3600 == 0 { return sign + span.formatted(.units(allowed: [.hours], width: .narrow)) }
+        return sign + span.formatted(.time(pattern: .hourMinute))
     }
 
     /// Human description of how far `target` is from `now`, e.g. "+3h 15m", "−45m".
     static func deltaLabel(from now: Date, to target: Date) -> String {
         let minutes = Int((target.timeIntervalSince(now) / 60).rounded())
         if minutes == 0 { return String(localized: "Now") }
-        let sign = minutes > 0 ? "+" : "−"
-        let h = abs(minutes) / 60, m = abs(minutes) % 60
-        if L10n.isChinese {
-            switch (h, m) {
-            case (0, _): return "\(sign)\(m) 分钟"
-            case (_, 0): return "\(sign)\(h) 小时"
-            default: return "\(sign)\(h) 小时 \(m) 分"
-            }
-        }
-        switch (h, m) {
-        case (0, _): return "\(sign)\(m)m"
-        case (_, 0): return "\(sign)\(h)h"
-        default: return "\(sign)\(h)h \(m)m"
-        }
+        let sign = minutes > 0 ? signs.plus : signs.minus
+        return sign + Duration.seconds(abs(minutes) * 60).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
+    }
+
+    /// The zone's own name, "Pacific Time"; `short` gives the compact "PST" / "GMT-8" for the
+    /// languages that name a zone at length ("Nordamerikanische Westküstenzeit").
+    static func zoneName(_ tz: TimeZone, at date: Date, short: Bool = false) -> String {
+        let style: NSTimeZone.NameStyle = !short ? .generic
+            : (tz.isDaylightSavingTime(for: date) ? .shortDaylightSaving : .shortStandard)
+        return tz.localizedName(for: style, locale: .current) ?? tz.identifier
+    }
+
+    /// "Today, +8h": a day word and a time difference (or a time zone name), joined with the
+    /// language's own separator.
+    static func dayAndZone(_ day: String, _ zone: String) -> String {
+        // Not an interpolated String(localized:): in right-to-left languages that wraps each argument
+        // in a bidi isolate, leaving no letter outside them to give the line its direction, and the
+        // two halves come out in left-to-right order.
+        String(format: NSLocalizedString("%@, %@", comment: "A day and a time difference, e.g. “Today, +8h”"), day, zone)
     }
 }

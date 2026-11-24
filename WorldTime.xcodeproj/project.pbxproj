@@ -10,6 +10,7 @@
 		20DB02885C445213BEFB0C24 /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		21CDB3DC931D19D051D3C800 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */; };
 		2F341ABF8528006FB695F2B6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8535187D21D64209FCABF7CF /* Assets.xcassets */; };
+		2F43B83D52AF3FBD7FC39E66 /* Cities.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3F6150DA61E956D1C732101B /* Cities.xcstrings */; };
 		3F1255B91C44B8DE3DC3CA98 /* SnapshotExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */; };
 		61567A414F141B273D0E581C /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		66B1FC9D030A05BF092B2626 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2367ABFB98AF846DAF8A5428 /* WidgetViews.swift */; };
@@ -18,6 +19,7 @@
 		7405134ACEF39DFF302344DA /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */; };
 		8268B0E94A7EB216283526F6 /* City.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CFD90D4334BC7F8F4D3EEAE /* City.swift */; };
 		839F581FA7134B8DC5A1B80A /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */; };
+		86AF453142BDD840629AB3EC /* Cities.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3F6150DA61E956D1C732101B /* Cities.xcstrings */; };
 		8CF0CD5CFA577F947F6F7E03 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */; };
 		8E607928212AF14809798368 /* WorldTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA2E574D60A312162AAFD14 /* WorldTimeApp.swift */; };
 		B002BFF1436FD69992B57806 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2367ABFB98AF846DAF8A5428 /* WidgetViews.swift */; };
@@ -65,6 +67,7 @@
 		2367ABFB98AF846DAF8A5428 /* WidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetViews.swift; sourceTree = "<group>"; };
 		336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMath.swift; sourceTree = "<group>"; };
 		3C1192DBE2740A2D1B56D8B4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3F6150DA61E956D1C732101B /* Cities.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Cities.xcstrings; sourceTree = "<group>"; };
 		4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
 		4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4CC3497C625ED62DD0964783 /* CityPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPickerView.swift; sourceTree = "<group>"; };
@@ -104,6 +107,7 @@
 		66CD2B1031D90834E32CE81A /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				3F6150DA61E956D1C732101B /* Cities.xcstrings */,
 				6CFD90D4334BC7F8F4D3EEAE /* City.swift */,
 				4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */,
 				4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */,
@@ -241,8 +245,58 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				ar,
+				bg,
+				bn,
+				ca,
+				cs,
+				da,
+				de,
+				el,
 				en,
+				es,
+				"es-419",
+				"es-US",
+				fi,
+				fr,
+				"fr-CA",
+				gu,
+				he,
+				hi,
+				hr,
+				hu,
+				id,
+				it,
+				ja,
+				kk,
+				kn,
+				ko,
+				lt,
+				ml,
+				mr,
+				ms,
+				nb,
+				nl,
+				or,
+				pa,
+				pl,
+				"pt-BR",
+				"pt-PT",
+				ro,
+				ru,
+				sk,
+				sl,
+				sv,
+				ta,
+				te,
+				th,
+				tr,
+				uk,
+				ur,
+				vi,
+				"zh-HK",
 				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 96A4C268B925A52B9FEC1416;
 			minimizedProjectReferenceProxies = 1;
@@ -263,6 +317,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2F43B83D52AF3FBD7FC39E66 /* Cities.xcstrings in Resources */,
 				FED7DE7B70BAFE14ABD65674 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -272,6 +327,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2F341ABF8528006FB695F2B6 /* Assets.xcassets in Resources */,
+				86AF453142BDD840629AB3EC /* Cities.xcstrings in Resources */,
 				C037C060FECAC6F6278E0F20 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

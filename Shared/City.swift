@@ -3,7 +3,10 @@ import Foundation
 /// A place the user can track. `local` is a pseudo-city that follows the device time zone.
 struct City: Identifiable, Hashable, Codable, Sendable {
     let id: String
+    /// Source-language name: shown in English, the fallback everywhere else, always searchable.
     let nameEN: String
+    /// Simplified Chinese name. Display names come from `CityNames`; this one only keeps Chinese
+    /// searchable in every language, as it was when the app shipped in English and Chinese.
     let nameZH: String
     /// ISO region code used to show a localized country name; nil for UTC / Local.
     let region: String?
@@ -21,12 +24,17 @@ struct City: Identifiable, Hashable, Codable, Sendable {
         return TimeZone(identifier: tzID) ?? .current
     }
 
-    var name: String { L10n.isChinese ? nameZH : nameEN }
+    /// Name in the app's language.
+    var name: String { CityNames.name(for: self) }
 
-    /// Shortest label that still reads naturally: Chinese names up to 4 characters, otherwise the code.
+    /// Shortest label that still reads naturally: a name of up to 4 CJK characters (they have no
+    /// usable abbreviation and fit where a code does), otherwise the 3-letter code.
     var shortName: String {
-        if isLocal { return L10n.isChinese ? "本地" : "Local" }
-        if L10n.isChinese, nameZH.count <= 4 { return nameZH }
+        if isLocal {
+            return String(localized: "Local", comment: "Short name (6 characters or fewer) of the Local Time row in small widgets, where other cities show a 3-letter code")
+        }
+        let name = self.name
+        if name.count <= 4, name.unicodeScalars.allSatisfy(\.isCJK) { return name }
         return code
     }
 
@@ -35,17 +43,61 @@ struct City: Identifiable, Hashable, Codable, Sendable {
         return Locale.current.localizedString(forRegionCode: region)
     }
 
-    /// Text used for search: both languages, code, country, time zone id.
+    /// Text used for search: the name in the app's language, in English and in Chinese, plus
+    /// code, country and time zone id.
     var searchText: String {
-        [nameEN, nameZH, code, region ?? "", countryName ?? "", tzID]
+        [name, nameEN, nameZH, code, region ?? "", countryName ?? "", tzID]
             .joined(separator: " ")
             .lowercased()
     }
 }
 
-enum L10n {
-    static var isChinese: Bool {
-        (Bundle.main.preferredLocalizations.first ?? Locale.preferredLanguages.first ?? "en").hasPrefix("zh")
+private extension Unicode.Scalar {
+    /// Han, kana or Hangul.
+    var isCJK: Bool {
+        switch value {
+        case 0x3040...0x30FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xAC00...0xD7AF, 0x20000...0x2FA1F: return true
+        default: return false
+        }
+    }
+}
+
+/// City names in the app's language, resolved once per city: a language change restarts the app
+/// and its widget extension.
+enum CityNames {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: String] = [:]
+
+    /// Whether the bundle resolved to English for this user.
+    private static let isEnglish = (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("en")
+
+    /// "VVV" is the CLDR exemplar city of the formatter's time zone, in the formatter's locale.
+    private static let exemplarCity: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = .current
+        f.dateFormat = "VVV"
+        return f
+    }()
+
+    static func name(for city: City) -> String {
+        lock.lock()
+        defer { lock.unlock() }
+        if let cached = cache[city.id] { return cached }
+        let name = resolve(city)
+        cache[city.id] = name
+        return name
+    }
+
+    private static func resolve(_ city: City) -> String {
+        if city.isLocal { return String(localized: "Local Time") }
+        if CityCatalog.tableNamed.contains(city.id) {
+            return Bundle.main.localizedString(forKey: city.id, value: city.nameEN, table: "Cities")
+        }
+        // English is the source language; older systems may spell an exemplar city differently.
+        if isEnglish { return city.nameEN }
+        exemplarCity.timeZone = city.timeZone
+        let name = exemplarCity.string(from: Date(timeIntervalSinceReferenceDate: 0))
+        return name.isEmpty ? city.nameEN : name
     }
 }
 
@@ -77,6 +129,20 @@ enum CityCatalog {
     }
 
     static let defaultIDs = ["local", "new_york", "london", "tokyo"]
+
+    /// Cities the system cannot name from their time zone: a zone's second cities (San Francisco in
+    /// America/Los_Angeles), zones named after another place (Asia/Kolkata, Pacific/Fiji), UTC,
+    /// three whose spelling we keep (Phoenix, St. John's, Macau), and two it names badly in some
+    /// languages (Mexico City is "Ciudad de México" in Danish, Cairo is "Caire, el" in Catalan).
+    /// Their names are in Cities.xcstrings, keyed by id; every other city uses the system's name
+    /// for its zone.
+    static let tableNamed: Set<String> = [
+        "utc", "san_francisco", "seattle", "las_vegas", "phoenix", "mexico_city", "dallas",
+        "houston", "austin", "montreal", "boston", "washington", "atlanta", "miami", "st_johns",
+        "rio", "barcelona", "munich", "frankfurt", "geneva", "milan", "cairo", "cape_town",
+        "tel_aviv", "doha", "abu_dhabi", "delhi", "mumbai", "bengaluru", "hanoi", "beijing",
+        "shenzhen", "guangzhou", "hangzhou", "chengdu", "macau", "osaka", "suva",
+    ]
 
     // id, English, Chinese, region, code, time zone
     private static let raw: [(String, String, String, String?, String, String)] = [

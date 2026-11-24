@@ -101,7 +101,7 @@ struct CityRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     AppDayNightSymbol(date: date, tz: tz)
-                    Text(subtitle(offset: offset, tz: tz))
+                    subtitle(offset: offset, tz: tz)
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -130,15 +130,18 @@ struct CityRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "Today, +8 hrs" / "Tomorrow, −9:30"; the local row shows its time zone name instead.
-    private func subtitle(offset: Int, tz: TimeZone) -> String {
+    /// "Today, +8h" / "Tomorrow, −9:30"; the local row shows its time zone name instead, in the
+    /// short form where the full name does not fit.
+    @ViewBuilder private func subtitle(offset: Int, tz: TimeZone) -> some View {
         let day = TimeMath.dayLabel(offset)
         if city.isLocal {
-            let zone = tz.localizedName(for: .generic, locale: .current) ?? tz.identifier
-            return L10n.isChinese ? "\(day)，\(zone)" : "\(day), \(zone)"
+            ViewThatFits(in: .horizontal) {
+                Text(TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date)))
+                Text(TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date, short: true)))
+            }
+        } else {
+            Text(TimeMath.dayAndZone(day, TimeMath.offsetLabel(date, tz)))
         }
-        let diff = TimeMath.offsetLabel(date, tz)
-        return L10n.isChinese ? "\(day)，\(diff)" : "\(day), \(diff)"
     }
 }
 

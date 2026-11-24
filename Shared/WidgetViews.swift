@@ -111,7 +111,7 @@ struct TimeText: View {
     }
 }
 
-func dayBadge(_ offset: Int) -> String { offset > 0 ? "+\(offset)" : "−\(-offset)" }
+func dayBadge(_ offset: Int) -> String { TimeMath.signed(offset) }
 
 /// One city in a Home Screen widget: a caption line (symbol, name, day change) over the time.
 struct CityCell: View {
@@ -119,7 +119,7 @@ struct CityCell: View {
     let date: Date
     let now: Date
     let timeSize: CGFloat
-    /// Adds "Today, +8 hrs" under the time; used when a widget shows a single city.
+    /// Adds "Today, +8h" under the time; used when a widget shows a single city.
     var showsDetail = false
 
     var body: some View {
@@ -146,7 +146,7 @@ struct CityCell: View {
             TimeText(date: date, tz: tz, size: timeSize)
                 .widgetAccentable()
             if showsDetail {
-                Text(detail(offset: offset, tz: tz))
+                detail(offset: offset, tz: tz)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -155,12 +155,17 @@ struct CityCell: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func detail(offset: Int, tz: TimeZone) -> String {
+    /// "Today, +8h"; the local city shows its zone name, in the short form where the full one does not fit.
+    @ViewBuilder private func detail(offset: Int, tz: TimeZone) -> some View {
         let day = TimeMath.dayLabel(offset)
-        let zone = city.isLocal
-            ? (tz.localizedName(for: .generic, locale: .current) ?? tz.identifier)
-            : TimeMath.offsetLabel(date, tz)
-        return L10n.isChinese ? "\(day)，\(zone)" : "\(day), \(zone)"
+        if city.isLocal {
+            ViewThatFits(in: .horizontal) {
+                Text(TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date)))
+                Text(TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date, short: true)))
+            }
+        } else {
+            Text(TimeMath.dayAndZone(day, TimeMath.offsetLabel(date, tz)))
+        }
     }
 }
 
@@ -268,7 +273,8 @@ struct SmallWidgetView: View {
             }
             Spacer(minLength: 0)
             HStack(spacing: 4) {
-                stepButton(-1, symbol: "chevron.left", label: "Earlier")
+                // Backward/forward, not left/right: the row and its arrows mirror in right-to-left languages.
+                stepButton(-1, symbol: "chevron.backward", label: "Earlier")
                 Group {
                     if snapshot.isScrubbing {
                         Button(intent: ResetScrubIntent()) {
@@ -287,7 +293,7 @@ struct SmallWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
-                stepButton(1, symbol: "chevron.right", label: "Later")
+                stepButton(1, symbol: "chevron.forward", label: "Later")
             }
         }
     }
@@ -363,7 +369,11 @@ struct RectangularAccessoryView: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
                 DayNightSymbol(date: snapshot.now, tz: tz)
-                Text(city.name).lineLimit(1)
+                ViewThatFits(in: .horizontal) {
+                    Text(city.name)
+                    Text(city.shortName)
+                }
+                .lineLimit(1)
                 if offset != 0 { Text(dayBadge(offset)) }
             }
             .font(.system(size: 13, weight: .semibold))

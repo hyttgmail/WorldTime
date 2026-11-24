@@ -4,6 +4,8 @@ import WidgetKit
 
 /// Debug-only: renders every widget layout to PNG so layouts can be checked without placing
 /// widgets by hand. Launch with `-exportWidgetSnapshots YES`; files go to Documents/snapshots.
+/// `-exportNames YES` writes Documents/names.txt: every city name and the formatted labels in the
+/// launch language (`-AppleLanguages "(de)" -AppleLocale de_DE`), to diff languages as text.
 @MainActor
 enum SnapshotExporter {
     // Widget sizes in points: a 390-pt iPhone (iPhone 17e) and a 440-pt one (Pro Max).
@@ -39,6 +41,7 @@ enum SnapshotExporter {
     }
 
     static func runIfRequested() async {
+        if UserDefaults.standard.bool(forKey: "exportNames") { exportNames() }
         guard UserDefaults.standard.bool(forKey: "exportWidgetSnapshots") else { return }
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("snapshots", isDirectory: true)
@@ -77,6 +80,8 @@ enum SnapshotExporter {
                     }
                     .environment(\.colorScheme, v.scheme)
                     .environment(\.widgetRenderingMode, v.mode)
+                    // ImageRenderer starts from a default environment, not the window's.
+                    .environment(\.layoutDirection, layoutDirection)
                     let renderer = ImageRenderer(content: view)
                     renderer.scale = 3
                     if let data = renderer.uiImage?.pngData() {
@@ -87,6 +92,28 @@ enum SnapshotExporter {
         }
         let status = "appGroup=\(SharedStore.isAppGroupAvailable) cities=\(SharedStore.cityIDs.joined(separator: ","))"
         try? status.write(to: dir.appendingPathComponent("done.txt"), atomically: true, encoding: .utf8)
+    }
+
+    private static var layoutDirection: LayoutDirection {
+        UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
+    }
+
+    private static func exportNames() {
+        let now = Date()
+        let utc = TimeZone(identifier: "UTC")!
+        func offset(_ id: String) -> String { TimeMath.offsetLabel(now, TimeZone(identifier: id)!, reference: utc) }
+        func delta(_ minutes: Int) -> String { TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(minutes) * 60)) }
+        var lines = [
+            "language=\(Bundle.main.preferredLocalizations.first ?? "?") locale=\(Locale.current.identifier) rtl=\(layoutDirection == .rightToLeft)",
+            "day: " + [-2, -1, 0, 1, 2].map(TimeMath.dayLabel).joined(separator: " | "),
+            "offset: " + ["Asia/Shanghai", "Asia/Kolkata", "America/Los_Angeles", "UTC"].map(offset).joined(separator: " | "),
+            "delta: " + [195, -45, 720, -720].map(delta).joined(separator: " | "),
+            "join: " + TimeMath.dayAndZone(TimeMath.dayLabel(0), offset("Asia/Tokyo")),
+            "sections: " + UILocalizedIndexedCollation.current().sectionTitles.joined(separator: " "),
+        ]
+        lines += CityCatalog.sorted.map { "\($0.id)\t\($0.name)\t\($0.shortName)" }
+        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("names.txt")
+        try? lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
     }
 }
 

@@ -71,7 +71,9 @@ struct CityPickerView: View {
 
     private func detail(_ city: City, now: Date) -> String {
         if city.isLocal {
-            return city.timeZone.localizedName(for: .generic, locale: .current) ?? city.timeZone.identifier
+            // French, Spanish and others name zones in lower case ("heure du Pacifique"); here it starts a line.
+            let zone = TimeMath.zoneName(city.timeZone, at: now)
+            return zone.prefix(1).uppercased(with: .current) + zone.dropFirst()
         }
         return [city.countryName, TimeMath.offsetLabel(now, city.timeZone)].compactMap { $0 }.joined(separator: " · ")
     }
@@ -81,29 +83,35 @@ struct CityPickerView: View {
         let cities: [City]
     }
 
-    /// Local time first (no header), then A–Z by English name or by pinyin for Chinese names.
+    /// Local time first (no header), then the sections and order the system uses for the app's
+    /// language: A–Z, pinyin initials for Chinese, kana rows for Japanese, and so on.
     private func sections(_ cities: [City]) -> [CitySection] {
+        let collation = UILocalizedIndexedCollation.current()
+        let name = #selector(getter: IndexedCity.name)
+        var buckets = Array(repeating: [IndexedCity](), count: collation.sectionTitles.count)
+        for city in cities where !city.isLocal {
+            let item = IndexedCity(city)
+            buckets[collation.section(for: item, collationStringSelector: name)].append(item)
+        }
         let local = cities.filter(\.isLocal)
-        let rest = cities.filter { !$0.isLocal }
-        let grouped = Dictionary(grouping: rest, by: Self.indexKey)
         var result = local.isEmpty ? [] : [CitySection(key: "", cities: local)]
-        for key in grouped.keys.sorted() {
-            let sorted = grouped[key]!.sorted { Self.sortKey($0) < Self.sortKey($1) }
-            result.append(CitySection(key: key, cities: sorted))
+        // A hundred cities leave many of a language's sections empty.
+        for (index, bucket) in buckets.enumerated() where !bucket.isEmpty {
+            let sorted = collation.sortedArray(from: bucket, collationStringSelector: name) as? [IndexedCity] ?? bucket
+            result.append(CitySection(key: collation.sectionTitles[index], cities: sorted.map(\.city)))
         }
         return result
     }
+}
 
-    private static func sortKey(_ city: City) -> String {
-        let base = L10n.isChinese
-            ? (city.nameZH.applyingTransform(.mandarinToLatin, reverse: false) ?? city.nameEN)
-            : city.nameEN
-        return base.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
-    }
+/// `UILocalizedIndexedCollation` reads the string to sort by through an Objective-C selector.
+private final class IndexedCity: NSObject {
+    let city: City
+    @objc let name: String
 
-    private static func indexKey(_ city: City) -> String {
-        let first = sortKey(city).first.map { String($0).uppercased() } ?? "#"
-        return first.range(of: "[A-Z]", options: .regularExpression) != nil ? first : "#"
+    init(_ city: City) {
+        self.city = city
+        name = city.name
     }
 }
 
