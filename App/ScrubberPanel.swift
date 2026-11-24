@@ -85,9 +85,20 @@ struct ScrubberPanel: View {
                 } maximumValueLabel: {
                     edgeLabel(end)
                 }
+                // Without a neutral value the fill starts at -12h; keep it neutral so it
+                // doesn't read as progress.
+                .tint(Color(uiColor: .systemGray3))
             }
         }
         .accessibilityIdentifier("scrubber")
+        .accessibilityValue(Text(offsetMinutes == 0
+            ? String(localized: "Now")
+            : TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(offsetMinutes) * 60))))
+        .accessibilityAdjustableAction { direction in
+            // One hour per swipe, as with the previous ruler.
+            let delta = direction == .increment ? 60 : (direction == .decrement ? -60 : 0)
+            offsetMinutes = max(-Self.rangeMinutes, min(Self.rangeMinutes, offsetMinutes + delta))
+        }
     }
 
     /// "−12h" / "+12h" at either end of the range.

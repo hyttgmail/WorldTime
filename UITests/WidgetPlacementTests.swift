@@ -104,6 +104,7 @@ final class WidgetPlacementTests: XCTestCase {
         let delta = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '+'")).firstMatch
         XCTAssertTrue(delta.exists, "panel should show a +Nh offset after dragging")
         print("DRAG_DELTA_LABEL: \(delta.exists ? delta.label : "none")")
+        print("SLIDER_VALUE: \(String(describing: ruler.value))")
     }
 
     /// Deletes the first city in the app, then checks the Home Screen widget follows the list.
