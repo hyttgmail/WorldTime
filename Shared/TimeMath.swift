@@ -12,9 +12,17 @@ enum TimeMath {
         Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
     }
 
+    /// The locale's hour pattern without its quoted literals: "h a", "HH" (German "HH 'Uhr'"),
+    /// "B h" (Hindi, Urdu and Chinese in Taiwan name the part of the day instead of AM/PM).
+    private static var hourPattern: String {
+        (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "")
+            .replacingOccurrences(of: "'[^']*'", with: "", options: .regularExpression)
+    }
+
     /// Whether the user's locale shows a 12-hour clock.
     static var uses12Hour: Bool {
-        (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "").contains("a")
+        let pattern = hourPattern
+        return pattern.contains("h") || pattern.contains("K")
     }
 
     private static let cacheLock = NSLock()
@@ -38,10 +46,13 @@ enum TimeMath {
         formatter(uses12Hour ? "h:mm" : "HH:mm", tz, template: false).string(from: date)
     }
 
-    /// "AM"/"PM" (or "上午"/"下午"); empty in 24-hour locales.
+    /// "AM"/"PM" (or "上午"/"下午", or the part of the day where the locale names that: Hindi
+    /// "शाम"); empty in 24-hour locales.
     static func meridiem(_ date: Date, _ tz: TimeZone) -> String {
         guard uses12Hour else { return "" }
-        return formatter("a", tz, template: false).string(from: date)
+        let pattern = hourPattern
+        let symbol = pattern.contains("B") ? "B" : (pattern.contains("b") ? "b" : "a")
+        return formatter(symbol, tz, template: false).string(from: date)
     }
 
     /// Full localized short time, e.g. "9:41 PM" or "下午9:41" or "21:41".

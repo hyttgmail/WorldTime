@@ -130,13 +130,15 @@ struct CityRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "Today, +8h" / "Tomorrow, −9:30"; the local row shows its time zone name instead, in the
-    /// short form where the full name does not fit.
+    /// "Today, +8h" / "Tomorrow, −9:30"; the local row shows its time zone name instead: in full,
+    /// in full a size smaller, or in the short form, whichever fits first.
     @ViewBuilder private func subtitle(offset: Int, tz: TimeZone) -> some View {
         let day = TimeMath.dayLabel(offset)
         if city.isLocal {
+            let full = TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date))
             ViewThatFits(in: .horizontal) {
-                Text(TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date)))
+                Text(full)
+                Text(full).font(.footnote)
                 Text(TimeMath.dayAndZone(day, TimeMath.zoneName(tz, at: date, short: true)))
             }
         } else {

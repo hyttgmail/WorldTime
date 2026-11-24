@@ -132,16 +132,16 @@ enum CityCatalog {
 
     /// Cities the system cannot name from their time zone: a zone's second cities (San Francisco in
     /// America/Los_Angeles), zones named after another place (Asia/Kolkata, Pacific/Fiji), UTC,
-    /// three whose spelling we keep (Phoenix, St. John's, Macau), and two it names badly in some
-    /// languages (Mexico City is "Ciudad de México" in Danish, Cairo is "Caire, el" in Catalan).
-    /// Their names are in Cities.xcstrings, keyed by id; every other city uses the system's name
-    /// for its zone.
+    /// three whose spelling we keep (Phoenix, St. John's, Macau), and three it names badly in some
+    /// languages (Mexico City is "Ciudad de México" in Danish, Cairo is "Caire, el" in Catalan,
+    /// Ho Chi Minh City is "Saigon" in Korean). Their names are in Cities.xcstrings, keyed by id;
+    /// every other city uses the system's name for its zone.
     static let tableNamed: Set<String> = [
         "utc", "san_francisco", "seattle", "las_vegas", "phoenix", "mexico_city", "dallas",
         "houston", "austin", "montreal", "boston", "washington", "atlanta", "miami", "st_johns",
         "rio", "barcelona", "munich", "frankfurt", "geneva", "milan", "cairo", "cape_town",
-        "tel_aviv", "doha", "abu_dhabi", "delhi", "mumbai", "bengaluru", "hanoi", "beijing",
-        "shenzhen", "guangzhou", "hangzhou", "chengdu", "macau", "osaka", "suva",
+        "tel_aviv", "doha", "abu_dhabi", "delhi", "mumbai", "bengaluru", "hanoi", "ho_chi_minh",
+        "beijing", "shenzhen", "guangzhou", "hangzhou", "chengdu", "macau", "osaka", "suva",
     ]
 
     // id, English, Chinese, region, code, time zone

@@ -455,10 +455,22 @@ struct InlineAccessoryView: View {
     let snapshot: WidgetSnapshot
 
     var body: some View {
-        let parts = snapshot.cities.map { city in
-            "\(city.shortName) \(TimeMath.shortTime(snapshot.now, city.timeZone))"
+        // No icon: the inline slot is narrow and two cities need every point. Two 12-hour times with
+        // "上午"/"오후" or a translated "Local" can still be too wide, so the labels shorten until the
+        // line fits: codes for the cities, then "LOC" for Local too. If nothing fits, the system
+        // truncates the last option, which keeps both cities and the readable Local label.
+        let cityCodes = line { $0.isLocal ? $0.shortName : $0.code }
+        ViewThatFits(in: .horizontal) {
+            Text(line { $0.shortName })
+            Text(cityCodes)
+            Text(line { $0.code })
+            Text(cityCodes)
         }
-        // No icon: the inline slot is narrow and two cities need every point.
-        Text(parts.joined(separator: " · "))
+    }
+
+    private func line(label: (City) -> String) -> String {
+        snapshot.cities
+            .map { "\(label($0)) \(TimeMath.shortTime(snapshot.now, $0.timeZone))" }
+            .joined(separator: " · ")
     }
 }

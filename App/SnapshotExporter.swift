@@ -101,6 +101,7 @@ enum SnapshotExporter {
     private static func exportNames() {
         let now = Date()
         let utc = TimeZone(identifier: "UTC")!
+        let afternoon = Date(timeIntervalSince1970: 1_700_000_000 + 17 * 3600)   // 15:13 UTC
         func offset(_ id: String) -> String { TimeMath.offsetLabel(now, TimeZone(identifier: id)!, reference: utc) }
         func delta(_ minutes: Int) -> String { TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(minutes) * 60)) }
         var lines = [
@@ -110,6 +111,8 @@ enum SnapshotExporter {
             "delta: " + [195, -45, 720, -720].map(delta).joined(separator: " | "),
             "join: " + TimeMath.dayAndZone(TimeMath.dayLabel(0), offset("Asia/Tokyo")),
             "sections: " + UILocalizedIndexedCollation.current().sectionTitles.joined(separator: " "),
+            // Large clock + marker next to the one-piece short time: both must use the same hour cycle.
+            "clock: \(TimeMath.clock(afternoon, utc)) \(TimeMath.meridiem(afternoon, utc)) | \(TimeMath.shortTime(afternoon, utc))",
         ]
         lines += CityCatalog.sorted.map { "\($0.id)\t\($0.name)\t\($0.shortName)" }
         let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("names.txt")
