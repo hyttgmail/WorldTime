@@ -28,12 +28,13 @@ struct ContentView: View {
     }
 
     /// List with the scrubber floating over its bottom edge.
-    // An overlay ArrangementView (iOS 27.1+) would move the scrubber across the fold on a
-    // partly folded iPhone Duo, but by default it pins the panel to the top and does not inset
-    // the list, so the scroll-edge bottom bar stays until that posture can be tested.
+    // Kept as a scroll-edge bottom bar rather than an overlay ArrangementView (iOS 27.1+), which
+    // by default pins the panel to the top and does not inset the list. The fold of a partly
+    // folded iPhone Duo is handled by `avoidingFold()` instead.
     private func arranged(now: Date) -> some View {
         cityList(now: now).bottomBar {
             ScrubberPanel(now: now, offsetMinutes: $offsetMinutes)
+                .avoidingFold()
         }
     }
 

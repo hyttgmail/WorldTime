@@ -120,3 +120,47 @@ struct ScrubberPanel: View {
         return "\(CityCatalog.local.name) \(TimeMath.shortTime(target, .current)) · \(TimeMath.dayLabel(days))"
     }
 }
+
+extension View {
+    /// Keeps full-width bar content off the fold of a partly folded iPhone Duo: when the fold runs
+    /// vertically through the bar (the inner display held sideways, like a book), the content moves
+    /// to the wider side of it. No effect when there is no fold region.
+    func avoidingFold() -> some View {
+        modifier(FoldAvoidance())
+    }
+}
+
+private struct FoldAvoidance: ViewModifier {
+    /// Horizontal insets that put the content beside the fold; zero when there is none.
+    @State private var insets = EdgeInsets()
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.leading, insets.leading)
+            .padding(.trailing, insets.trailing)
+            // Measure the full bar width, which does not change with the insets above.
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: EdgeInsets.self) { proxy in
+                Self.insets(in: proxy)
+            } action: { newValue in
+                withAnimation(.snappy) { insets = newValue }
+            }
+    }
+
+    private static func insets(in proxy: GeometryProxy) -> EdgeInsets {
+        guard #available(iOS 27.1, *) else { return EdgeInsets() }
+        let bounds = CGRect(origin: .zero, size: proxy.size)
+        // A division region exists only while the device is partly folded, and its frame already
+        // includes the margins interactive content should keep from the crease.
+        let fold = proxy.reservedRegions(kind: .division)
+            .map(\.frame)
+            .first { $0.height > $0.width && $0.intersects(bounds) }
+        guard let fold else { return EdgeInsets() }
+        let leadingRoom = fold.minX
+        let trailingRoom = bounds.width - fold.maxX
+        // Prefer the wider side; on a tie take the leading side, where system sheets go too.
+        return leadingRoom >= trailingRoom
+            ? EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: max(0, bounds.width - fold.minX))
+            : EdgeInsets(top: 0, leading: max(0, fold.maxX), bottom: 0, trailing: 0)
+    }
+}
