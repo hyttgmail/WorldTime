@@ -1,0 +1,82 @@
+import Foundation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
+
+/// State shared between the app and the widget extension through the App Group.
+enum SharedStore {
+    static let appGroupID = "group.com.example.worldtime"
+    static let widgetKind = "WorldTimeWidget"
+
+    /// How long a widget scrub stays before the widget falls back to live time.
+    static let scrubLifetime: TimeInterval = 15 * 60
+
+    private enum Key {
+        static let cityIDs = "cityIDs"
+        static let scrubTarget = "scrubTarget"
+        static let scrubExpires = "scrubExpires"
+    }
+
+    static var defaults: UserDefaults {
+        UserDefaults(suiteName: appGroupID) ?? .standard
+    }
+
+    static var isAppGroupAvailable: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) != nil
+    }
+
+    // MARK: Cities (unlimited, ordered; widgets take the first N by default)
+
+    static var cityIDs: [String] {
+        get { defaults.stringArray(forKey: Key.cityIDs) ?? CityCatalog.defaultIDs }
+        set { defaults.set(newValue, forKey: Key.cityIDs) }
+    }
+
+    static var cities: [City] {
+        cityIDs.compactMap(CityCatalog.city(id:))
+    }
+
+    // MARK: Home-screen widget scrub (never read by Lock Screen widgets or the app list)
+
+    struct Scrub: Equatable {
+        let target: Date
+        let expires: Date
+    }
+
+    static func scrub(at date: Date = .now) -> Scrub? {
+        let d = defaults
+        guard let target = d.object(forKey: Key.scrubTarget) as? Date,
+              let expires = d.object(forKey: Key.scrubExpires) as? Date,
+              expires > date else { return nil }
+        return Scrub(target: target, expires: expires)
+    }
+
+    static func setScrub(target: Date?, now: Date = .now) {
+        let d = defaults
+        if let target {
+            d.set(target, forKey: Key.scrubTarget)
+            d.set(now.addingTimeInterval(scrubLifetime), forKey: Key.scrubExpires)
+        } else {
+            d.removeObject(forKey: Key.scrubTarget)
+            d.removeObject(forKey: Key.scrubExpires)
+        }
+    }
+
+    /// Moves the scrub by whole hours, starting from live time when no scrub is active.
+    static func shiftScrub(hours: Int, now: Date = .now) {
+        let base = scrub(at: now)?.target ?? TimeMath.topOfHour(now)
+        let next = base.addingTimeInterval(TimeInterval(hours) * 3600)
+        // Snap back to live when the user returns to the current hour.
+        if abs(next.timeIntervalSince(TimeMath.topOfHour(now))) < 1 {
+            setScrub(target: nil)
+        } else {
+            setScrub(target: next, now: now)
+        }
+    }
+
+    static func reloadWidgets() {
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+    }
+}
