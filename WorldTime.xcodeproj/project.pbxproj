@@ -24,6 +24,7 @@
 		C80EAEFD8E1D5AFD4CEDF335 /* City.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CFD90D4334BC7F8F4D3EEAE /* City.swift */; };
 		E72538744AEB0633F662397E /* WorldTimeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A99AE754B1AB9AB227B8134E /* WorldTimeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FA4951FF9B3609106D3F33C3 /* WorldTimeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7127CEE92A3930F4ACA215E4 /* WorldTimeWidget.swift */; };
+		FA657D92C37514C7A36ABDA1 /* WidgetPlacementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6080D3325B5E673FB77ED0C0 /* WidgetPlacementTests.swift */; };
 		FEACC645B05E9E5EC2615FBA /* ScrubberPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F3C7BB9504DB0E0348F2AB /* ScrubberPanel.swift */; };
 		FED7DE7B70BAFE14ABD65674 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */; };
 /* End PBXBuildFile section */
@@ -35,6 +36,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = BDAC77FE162CD594E44E93E2;
 			remoteInfo = WorldTimeWidget;
+		};
+		8DBA2588CF45E5741CD1569E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7CE4534E2AAE8ED0B8210B10 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ECC9926DC4C8F6048F222636;
+			remoteInfo = WorldTime;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -60,6 +68,7 @@
 		4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4CC3497C625ED62DD0964783 /* CityPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPickerView.swift; sourceTree = "<group>"; };
 		4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
+		6080D3325B5E673FB77ED0C0 /* WidgetPlacementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPlacementTests.swift; sourceTree = "<group>"; };
 		6CFD90D4334BC7F8F4D3EEAE /* City.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City.swift; sourceTree = "<group>"; };
 		6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotExporter.swift; sourceTree = "<group>"; };
 		7127CEE92A3930F4ACA215E4 /* WorldTimeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeWidget.swift; sourceTree = "<group>"; };
@@ -70,6 +79,7 @@
 		D994A42CE541C6AE25321E59 /* WorldTimeWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WorldTimeWidget.entitlements; sourceTree = "<group>"; };
 		DAA2E574D60A312162AAFD14 /* WorldTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeApp.swift; sourceTree = "<group>"; };
 		F2F3C7BB9504DB0E0348F2AB /* ScrubberPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubberPanel.swift; sourceTree = "<group>"; };
+		FAB7A827BDA6512E2C5C7261 /* WorldTimeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WorldTimeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCA4A3E11F8566EACD4EC388 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -106,6 +116,7 @@
 			children = (
 				327D519BDB05A0AE83D2E067 /* App */,
 				66CD2B1031D90834E32CE81A /* Shared */,
+				CF2B0EC2638945A427F969A4 /* UITests */,
 				FCF62270CA30B01BF8E88977 /* Widget */,
 				B7861E16A6B0B076FCAA2DD7 /* Products */,
 			);
@@ -115,9 +126,18 @@
 			isa = PBXGroup;
 			children = (
 				888A4E4D1C2FC8CC8ADD7F2C /* WorldTime.app */,
+				FAB7A827BDA6512E2C5C7261 /* WorldTimeUITests.xctest */,
 				A99AE754B1AB9AB227B8134E /* WorldTimeWidget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		CF2B0EC2638945A427F969A4 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				6080D3325B5E673FB77ED0C0 /* WidgetPlacementTests.swift */,
+			);
+			path = UITests;
 			sourceTree = "<group>";
 		};
 		FCF62270CA30B01BF8E88977 /* Widget */ = {
@@ -133,6 +153,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2C8FF4D60FBA2E13D8CC628B /* WorldTimeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6227B6DF01D0DE169694EA54 /* Build configuration list for PBXNativeTarget "WorldTimeUITests" */;
+			buildPhases = (
+				90084C61CFA8CFDC143CBD02 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C40F36AA9EA5E0526FC4B129 /* PBXTargetDependency */,
+			);
+			name = WorldTimeUITests;
+			packageProductDependencies = (
+			);
+			productName = WorldTimeUITests;
+			productReference = FAB7A827BDA6512E2C5C7261 /* WorldTimeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		BDAC77FE162CD594E44E93E2 /* WorldTimeWidget */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A9B828A76627401C9D9156E3 /* Build configuration list for PBXNativeTarget "WorldTimeWidget" */;
@@ -180,6 +218,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					2C8FF4D60FBA2E13D8CC628B = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+						TestTargetID = ECC9926DC4C8F6048F222636;
+					};
 					BDAC77FE162CD594E44E93E2 = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
@@ -207,6 +250,7 @@
 			targets = (
 				ECC9926DC4C8F6048F222636 /* WorldTime */,
 				BDAC77FE162CD594E44E93E2 /* WorldTimeWidget */,
+				2C8FF4D60FBA2E13D8CC628B /* WorldTimeUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -261,6 +305,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		90084C61CFA8CFDC143CBD02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA657D92C37514C7A36ABDA1 /* WidgetPlacementTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -268,6 +320,11 @@
 			isa = PBXTargetDependency;
 			target = BDAC77FE162CD594E44E93E2 /* WorldTimeWidget */;
 			targetProxy = 3E7CEF857804A476788BE3EA /* PBXContainerItemProxy */;
+		};
+		C40F36AA9EA5E0526FC4B129 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ECC9926DC4C8F6048F222636 /* WorldTime */;
+			targetProxy = 8DBA2588CF45E5741CD1569E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -475,9 +532,52 @@
 			};
 			name = Debug;
 		};
+		6196B72A9A6D44E964473ABB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.worldtime.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WorldTime;
+			};
+			name = Release;
+		};
+		85289B706C01814381DA28E2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.worldtime.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = WorldTime;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6227B6DF01D0DE169694EA54 /* Build configuration list for PBXNativeTarget "WorldTimeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				85289B706C01814381DA28E2 /* Debug */,
+				6196B72A9A6D44E964473ABB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		A9B828A76627401C9D9156E3 /* Build configuration list for PBXNativeTarget "WorldTimeWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

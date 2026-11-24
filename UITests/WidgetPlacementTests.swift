@@ -1,0 +1,119 @@
+import XCTest
+
+/// Places the widget on the simulator Home Screen through SpringBoard and screenshots it.
+/// Springboard UI differs between iOS versions, so every step logs the hierarchy when it fails.
+final class WidgetPlacementTests: XCTestCase {
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    func testAddMediumWidgetToHomeScreen() throws {
+        // Launch once so the system registers the widget extension.
+        let app = XCUIApplication()
+        app.launch()
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+
+        // Enter jiggle mode by long-pressing an empty area of the Home Screen.
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 1.6)
+        sleep(1)
+
+        if let edit = firstExisting(labels(["Edit", "编辑"])) {
+            edit.tap()
+            sleep(1)
+        }
+        let addWidget = firstExisting(labels(["Add Widget", "添加小组件"]) + [springboard.buttons["Add"]])
+        guard let addWidget else { return dump("no Add Widget button") }
+        addWidget.tap()
+        sleep(2)
+
+        let search = springboard.searchFields.firstMatch
+        if search.waitForExistence(timeout: 4) {
+            search.tap()
+            search.typeText("WorldTime")
+            sleep(2)
+        }
+        let entry = firstExisting([
+            springboard.cells.containing(.staticText, identifier: "WorldTime").firstMatch,
+            springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'WorldTime'")).firstMatch,
+            springboard.staticTexts["WorldTime"],
+        ])
+        guard let entry else { return dump("WorldTime not found in widget gallery") }
+        entry.tap()
+        sleep(2)
+
+        // Gallery opens on the small size; swipe once for medium.
+        springboard.swipeLeft()
+        sleep(1)
+        let confirm = firstExisting(labels([" Add Widget", "Add Widget", "添加小组件", " 添加小组件"]))
+        guard let confirm else { return dump("no confirm Add Widget button") }
+        confirm.tap()
+        sleep(2)
+        if let done = firstExisting(labels(["Done", "完成"])) { done.tap() }
+        sleep(3)
+        attachScreenshot("home-medium")
+    }
+
+    /// Finds the placed widget's hour buttons in the SpringBoard hierarchy, taps the third stop
+    /// (+4h), screenshots, then taps "Now" to reset.
+    func testTapHourOnPlacedWidget() throws {
+        // Clear any system alert left on SpringBoard (e.g. a location prompt).
+        if let deny = firstExisting(labels(["不允许", "Don’t Allow", "Don't Allow"]), timeout: 1) { deny.tap() }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        print("WIDGET_TREE_BEGIN")
+        print(springboard.debugDescription)
+        print("WIDGET_TREE_END")
+        // SpringBoard exposes a placed widget as an Icon with value "Widget"/"小组件"; its
+        // buttons are not in the tree, so tap by offsets inside the widget's frame.
+        let widget = springboard.icons.matching(NSPredicate(format: "label == 'WorldTime' AND (value == '小组件' OR value == 'Widget')")).firstMatch
+        guard widget.waitForExistence(timeout: 3) else { return dump("widget element not found") }
+        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= 390) {
+            springboard.swipeLeft()
+            sleep(1)
+        }
+        let f = widget.frame
+        print("WIDGET_FRAME: \(f)")
+        let topLeft = widget.coordinate(withNormalizedOffset: .zero)
+        // The icon frame includes the name label under the tile (~28 pt), so the tile is
+        // shorter than f.height. Third hour stop (+4h) sits ~143 pt below the frame top.
+        let stopWidth = (f.width - 22) / 12
+        topLeft.withOffset(CGVector(dx: 11 + stopWidth * 2.5, dy: 143)).tap()
+        sleep(3)
+        attachScreenshot("home-medium-scrubbed")
+        // "Now" capsule in the top-right corner of the scrubbed header.
+        topLeft.withOffset(CGVector(dx: f.width - 36, dy: 20)).tap()
+        sleep(3)
+        attachScreenshot("home-medium-reset")
+    }
+
+    /// Buttons and other elements matching any of the given labels (English or Chinese SpringBoard).
+    private func labels(_ names: [String]) -> [XCUIElement] {
+        names.flatMap { [springboard.buttons[$0], springboard.otherElements[$0], springboard.staticTexts[$0]] }
+    }
+
+    private func firstExisting(_ elements: [XCUIElement], timeout: TimeInterval = 3) -> XCUIElement? {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if let hit = elements.first(where: { $0.exists && $0.isHittable }) { return hit }
+            usleep(250_000)
+        } while Date() < deadline
+        return nil
+    }
+
+    private func dump(_ reason: String) {
+        print("WIDGET_PLACEMENT_FAIL: \(reason)")
+        print(springboard.debugDescription)
+        attachScreenshot("failure")
+        XCTFail(reason)
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        // Also write to /tmp of the host so it can be read without xcresult tooling.
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("\(name).png")
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
+        print("WIDGET_PLACEMENT_SHOT: \(url.path)")
+    }
+}
