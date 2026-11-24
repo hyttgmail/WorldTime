@@ -9,7 +9,7 @@ final class WidgetPlacementTests: XCTestCase {
         // Launch once so the system registers the widget extension.
         let app = XCUIApplication()
         app.launch()
-        XCUIDevice.shared.press(.home)
+        goHome(leaving: app)
         sleep(1)
 
         // Enter jiggle mode by long-pressing an empty area of the Home Screen.
@@ -161,6 +161,18 @@ final class WidgetPlacementTests: XCTestCase {
         print("EDIT_TREE_BEGIN")
         print(springboard.debugDescription)
         print("EDIT_TREE_END")
+    }
+
+    /// Shows the Home Screen. On the iPhone Duo simulator the Home button press does nothing, so
+    /// fall back to bringing SpringBoard to the front.
+    private func goHome(leaving app: XCUIApplication) {
+        XCUIDevice.shared.press(.home)
+        let deadline = Date().addingTimeInterval(3)
+        while app.state == .runningForeground && Date() < deadline { usleep(250_000) }
+        if app.state == .runningForeground {
+            print("HOME_FALLBACK: activating SpringBoard")
+            springboard.activate()
+        }
     }
 
     @discardableResult
