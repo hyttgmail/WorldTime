@@ -23,7 +23,6 @@ struct WorldTimeMacApp: App {
                 #endif
         }
         .defaultSize(width: 900, height: 440)
-        .keyboardShortcut("0", modifiers: .command)
         .commands { AppCommands(model: model) }
 
         // The user decides whether the item is in the menu bar (Settings).
@@ -73,6 +72,12 @@ struct AppCommands: Commands {
                 .keyboardShortcut(.rightArrow)
                 .disabled(model.offsetMinutes >= TimelineScale.rangeMinutes)
             Divider()
+        }
+        // The way back to the window once it is closed: a single-window scene gets no entry of
+        // its own in the Window menu.
+        CommandGroup(before: .windowList) {
+            Button("World Time") { AppModel.shared.showMainWindow() }
+                .keyboardShortcut("0")
         }
         // There is no help book to open.
         CommandGroup(replacing: .help) { }
