@@ -5,7 +5,7 @@ import WidgetKit
 
 /// State shared between the app and the widget extension through the App Group.
 enum SharedStore {
-    static let appGroupID = "group.com.example.worldtime"
+    static let appGroupID = "group.com.alphapengwang.worldtime"
     static let widgetKind = "WorldTimeWidget"
 
     /// How long a widget scrub stays before the widget falls back to live time.
