@@ -22,13 +22,13 @@ extension WidgetFamily {
 }
 
 enum WidgetMetrics {
-    /// Inner padding for Home Screen widgets (system content margins are disabled).
-    static let homePadding: CGFloat = 11
+    /// Inner padding for Home Screen widgets. HIG: 16 pt by default, ~11 pt for dense layouts;
+    /// 12 pt leaves room for four cities plus the hour strip in a medium widget.
+    static let homePadding: CGFloat = 12
 }
 
 enum Palette {
     static let accent = Color.orange
-    static let base = Color.blue
 }
 
 /// Root view that picks the layout for a family. `family` is passed in (not read from the
@@ -38,19 +38,17 @@ struct WorldTimeWidgetView: View {
     let family: WidgetFamily
 
     var body: some View {
-        Group {
-            if snapshot.cities.isEmpty {
-                EmptyWidgetView(family: family)
-            } else {
-                switch family {
-                case .systemSmall: SmallWidgetView(snapshot: snapshot)
-                case .systemMedium: GridWidgetView(snapshot: snapshot, columns: 2, showsHeader: false)
-                case .systemLarge, .systemExtraLarge: GridWidgetView(snapshot: snapshot, columns: 2, showsHeader: true)
-                case .accessoryRectangular: RectangularAccessoryView(snapshot: snapshot)
-                case .accessoryCircular: CircularAccessoryView(snapshot: snapshot)
-                case .accessoryInline: InlineAccessoryView(snapshot: snapshot)
-                default: GridWidgetView(snapshot: snapshot, columns: 2, showsHeader: false)
-                }
+        if snapshot.cities.isEmpty {
+            EmptyWidgetView(family: family)
+        } else {
+            switch family {
+            case .systemSmall: SmallWidgetView(snapshot: snapshot)
+            case .systemMedium: GridWidgetView(snapshot: snapshot, isLarge: false)
+            case .systemLarge, .systemExtraLarge: GridWidgetView(snapshot: snapshot, isLarge: true)
+            case .accessoryRectangular: RectangularAccessoryView(snapshot: snapshot)
+            case .accessoryCircular: CircularAccessoryView(snapshot: snapshot)
+            case .accessoryInline: InlineAccessoryView(snapshot: snapshot)
+            default: GridWidgetView(snapshot: snapshot, isLarge: false)
             }
         }
     }
@@ -60,125 +58,145 @@ struct EmptyWidgetView: View {
     let family: WidgetFamily
     var body: some View {
         if family == .accessoryInline {
-            Text("Add cities in the app")
+            Label("Add cities in the app", systemImage: "globe")
         } else {
             VStack(spacing: 4) {
-                Image(systemName: "globe")
+                Image(systemName: "globe").font(.title3)
                 Text("Add cities in the app")
                     .font(.caption)
                     .multilineTextAlignment(.center)
             }
+            .foregroundStyle(.secondary)
         }
     }
 }
 
 // MARK: Building blocks
 
-struct DayNightIcon: View {
+/// Sun or moon. Full color only in full-color mode; tinted, clear and Lock Screen
+/// renderings get a monochrome symbol, so the shape alone carries the meaning.
+struct DayNightSymbol: View {
     let date: Date
     let tz: TimeZone
+    @Environment(\.widgetRenderingMode) private var mode
+
     var body: some View {
-        // Multicolor renders the moon white, which vanishes on light backgrounds.
-        if TimeMath.isDaytime(date, tz) {
-            Image(systemName: "sun.max.fill")
-                .symbolRenderingMode(.multicolor)
-        } else {
-            Image(systemName: "moon.stars.fill")
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(Color.indigo)
-        }
+        let day = TimeMath.isDaytime(date, tz)
+        Image(systemName: day ? "sun.max.fill" : "moon.fill")
+            .foregroundStyle(mode == .fullColor ? (day ? Color.orange : Color.indigo) : Color.secondary)
+            .accessibilityLabel(Text(day ? "Daytime" : "Night"))
     }
 }
 
-struct CityCard: View {
+/// "9:41" with a smaller "AM"; just "21:41" in 24-hour locales.
+struct TimeText: View {
+    let date: Date
+    let tz: TimeZone
+    let size: CGFloat
+
+    var body: some View {
+        let meridiem = TimeMath.meridiem(date, tz)
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text(TimeMath.clock(date, tz))
+                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+            if !meridiem.isEmpty {
+                Text(meridiem)
+                    .font(.system(size: max(11, size * 0.42), weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+}
+
+func dayBadge(_ offset: Int) -> String { offset > 0 ? "+\(offset)" : "−\(-offset)" }
+
+/// One city in a Home Screen widget: a caption line (symbol, name, day change) over the time.
+struct CityCell: View {
     let city: City
     let date: Date
     let now: Date
-    let compact: Bool
-    let highlighted: Bool
+    let timeSize: CGFloat
+    /// Adds "Today, +8 hrs" under the time; used when a widget shows a single city.
+    var showsDetail = false
 
     var body: some View {
         let tz = city.timeZone
         let offset = TimeMath.dayOffset(date, tz, today: now)
-        VStack(alignment: .leading, spacing: compact ? 0 : 2) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
+                DayNightSymbol(date: date, tz: tz)
+                    .font(.system(size: 11, weight: .semibold))
                 ViewThatFits(in: .horizontal) {
                     Text(city.name)
                     Text(city.shortName)
                 }
-                .font(.system(size: compact ? 11 : 12, weight: .semibold))
-                .foregroundStyle(highlighted ? Palette.base : .secondary)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
-                Spacer(minLength: 0)
-                // Compact cards keep two lines so every card gets the same time size;
-                // the day change moves into a "+1" badge next to the icon.
-                if compact && offset != 0 {
-                    Text(offset > 0 ? "+\(offset)" : "\(offset)")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(Palette.base)
+                if offset != 0 {
+                    Text(dayBadge(offset))
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(Text(TimeMath.dayLabel(offset)))
                 }
-                DayNightIcon(date: date, tz: tz)
-                    .font(.system(size: compact ? 11 : 13))
             }
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(TimeMath.clock(date, tz))
-                    .font(.system(size: compact ? 22 : 24, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                Text(TimeMath.meridiem(date, tz))
-                    .font(.system(size: compact ? 9 : 10, weight: .semibold))
+            TimeText(date: date, tz: tz, size: timeSize)
+                .widgetAccentable()
+            if showsDetail {
+                Text(detail(offset: offset, tz: tz))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            if !compact {
-                Text(dayText(offset))
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(offset == 0 ? Color.secondary : Palette.base)
                     .lineLimit(1)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, compact ? 5 : 7)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.fill.tertiary)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(highlighted ? Palette.base : .clear, lineWidth: 1.5)
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func dayText(_ offset: Int) -> String {
-        offset == 0 ? TimeMath.dayLabel(0) : "\(TimeMath.dayLabel(offset)) \(offset > 0 ? "+" : "")\(offset)"
+    private func detail(offset: Int, tz: TimeZone) -> String {
+        let day = TimeMath.dayLabel(offset)
+        let zone = city.isLocal
+            ? (tz.localizedName(for: .generic, locale: .current) ?? tz.identifier)
+            : TimeMath.offsetLabel(date, tz)
+        return L10n.isChinese ? "\(day)，\(zone)" : "\(day), \(zone)"
     }
 }
 
-/// Header shown on scrubbed widgets so a preview never looks like live time.
-struct ScrubBadge: View {
+/// Header shown while previewing, so a preview never reads as live time.
+struct PreviewHeader: View {
     let snapshot: WidgetSnapshot
     var showsDay = true
+    @Environment(\.widgetRenderingMode) private var mode
+
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "clock.arrow.circlepath")
-            Text(previewText)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        HStack(spacing: 6) {
+            Label {
+                Text(previewText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            } icon: {
+                Image(systemName: "clock.arrow.circlepath")
+            }
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(mode == .fullColor ? Palette.accent : Color.primary)
+            .widgetAccentable()
+            Spacer(minLength: 4)
+            NowButton()
         }
-        .font(.system(size: 10, weight: .bold))
-        .foregroundStyle(Palette.accent)
     }
 
-    /// Local target time, plus the day when it is not today: "01:00 · Tomorrow".
+    /// "Preview 23:00 · Tomorrow"
     private var previewText: String {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: snapshot.now),
                                       to: cal.startOfDay(for: snapshot.displayDate)).day ?? 0
         let time = TimeMath.shortTime(snapshot.displayDate, .current)
-        return days == 0 || !showsDay ? time : "\(time) · \(TimeMath.dayLabel(days))"
+        let preview = String(localized: "Preview \(time)")
+        return days == 0 || !showsDay ? preview : "\(preview) · \(TimeMath.dayLabel(days))"
     }
 }
 
@@ -186,19 +204,20 @@ struct NowButton: View {
     var body: some View {
         Button(intent: ResetScrubIntent()) {
             Text("Now")
-                .font(.system(size: 10, weight: .bold))
-                .padding(.horizontal, 8)
+                .font(.system(size: 12, weight: .semibold))
+                .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(Capsule().fill(Palette.accent.opacity(0.18)))
-                .foregroundStyle(Palette.accent)
+                .background(Capsule().fill(.fill.secondary))
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Tappable hour strip: 12 stops, every 2 hours from the current hour (local time).
+/// Twelve tappable stops, every 2 hours from the current local hour. The selected stop is a
+/// filled capsule in full color and an outlined capsule in tinted/clear modes.
 struct HourStrip: View {
     let snapshot: WidgetSnapshot
+    @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         let start = TimeMath.topOfHour(snapshot.now)
@@ -208,27 +227,29 @@ struct HourStrip: View {
             ForEach(stops, id: \.self) { stop in
                 let isSelected = abs(stop.timeIntervalSince(selected)) < 1
                 Button(intent: SetScrubTimeIntent(target: stop)) {
-                    VStack(spacing: 2) {
-                        Text(TimeMath.hourTick(stop))
-                            .font(.system(size: 9, weight: isSelected ? .bold : .medium))
-                            .foregroundStyle(isSelected ? Palette.accent : .secondary)
-                            .monospacedDigit()
-                        Circle()
-                            .fill(isSelected ? Palette.accent : Color.secondary.opacity(0.45))
-                            .frame(width: isSelected ? 8 : 5, height: isSelected ? 8 : 5)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 22)
-                    .contentShape(Rectangle())
+                    Text(TimeMath.hourTick(stop))
+                        .font(.system(size: 11, weight: isSelected ? .bold : .medium, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(isSelected ? selectedText : Color.secondary)
+                        .frame(maxWidth: .infinity, minHeight: 22)
+                        .background {
+                            if isSelected { selectionShape }
+                        }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .background(alignment: .bottom) {
-            Capsule()
-                .fill(Palette.accent.opacity(0.25))
-                .frame(height: 2)
-                .padding(.bottom, 3)
-                .padding(.horizontal, 10)
+        .background(Capsule().fill(.fill.quaternary))
+    }
+
+    private var selectedText: Color { mode == .fullColor ? .white : .primary }
+
+    @ViewBuilder private var selectionShape: some View {
+        if mode == .fullColor {
+            Capsule().fill(Palette.accent)
+        } else {
+            Capsule().strokeBorder(Color.primary, lineWidth: 1.5).widgetAccentable()
         }
     }
 }
@@ -237,85 +258,86 @@ struct HourStrip: View {
 
 struct SmallWidgetView: View {
     let snapshot: WidgetSnapshot
+    @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
-        VStack(spacing: 4) {
-            ForEach(Array(snapshot.cities.enumerated()), id: \.element.id) { index, city in
-                CityCard(city: city, date: snapshot.displayDate, now: snapshot.now, compact: true, highlighted: index == 0)
+        let single = snapshot.cities.count == 1
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(snapshot.cities) { city in
+                CityCell(city: city, date: snapshot.displayDate, now: snapshot.now, timeSize: single ? 38 : 26, showsDetail: single)
             }
-            HStack(spacing: 6) {
-                stepButton(-1, symbol: "chevron.left")
+            Spacer(minLength: 0)
+            HStack(spacing: 4) {
+                stepButton(-1, symbol: "chevron.left", label: "Earlier")
                 Group {
                     if snapshot.isScrubbing {
-                        Button(intent: ResetScrubIntent()) { ScrubBadge(snapshot: snapshot, showsDay: false) }
-                            .buttonStyle(.plain)
+                        Button(intent: ResetScrubIntent()) {
+                            Label(TimeMath.shortTime(snapshot.displayDate, .current), systemImage: "clock.arrow.circlepath")
+                                .labelStyle(.titleAndIcon)
+                                .foregroundStyle(mode == .fullColor ? Palette.accent : Color.primary)
+                                .widgetAccentable()
+                        }
+                        .buttonStyle(.plain)
                     } else {
-                        Text("Now").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
+                        Text("Now").foregroundStyle(.secondary)
                     }
                 }
+                .font(.system(size: 12, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
-                stepButton(1, symbol: "chevron.right")
+                stepButton(1, symbol: "chevron.right", label: "Later")
             }
-            .frame(height: 22)
         }
     }
 
-    private func stepButton(_ hours: Int, symbol: String) -> some View {
+    private func stepButton(_ hours: Int, symbol: String, label: LocalizedStringKey) -> some View {
         Button(intent: ShiftHoursIntent(hours: hours)) {
             Image(systemName: symbol)
-                .font(.system(size: 11, weight: .bold))
-                .frame(width: 28, height: 22)
-                .background(Capsule().fill(Palette.accent.opacity(0.18)))
-                .foregroundStyle(Palette.accent)
+                .font(.system(size: 12, weight: .bold))
+                .frame(width: 30, height: 26)
+                .background(Circle().fill(.fill.secondary))
+                .foregroundStyle(mode == .fullColor ? Palette.accent : Color.primary)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
     }
 }
 
 struct GridWidgetView: View {
     let snapshot: WidgetSnapshot
-    let columns: Int
-    let showsHeader: Bool
+    let isLarge: Bool
+    @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
-        VStack(spacing: 6) {
-            if showsHeader || snapshot.isScrubbing {
-                HStack {
-                    if snapshot.isScrubbing {
-                        ScrubBadge(snapshot: snapshot)
-                    } else {
-                        Text("World Time")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Palette.accent)
-                    }
-                    Spacer()
-                    if snapshot.isScrubbing { NowButton() }
-                }
-                .frame(height: 16)
+        let cities = snapshot.cities
+        // A single city fills the width; otherwise two columns.
+        let columns = cities.count == 1 ? 1 : 2
+        let rows = stride(from: 0, to: cities.count, by: columns).map {
+            Array(cities[$0..<min($0 + columns, cities.count)])
+        }
+        let timeSize: CGFloat = cities.count == 1 ? 44 : (isLarge ? 30 : (snapshot.isScrubbing ? 21 : 24))
+        VStack(alignment: .leading, spacing: isLarge ? 10 : 6) {
+            if snapshot.isScrubbing {
+                PreviewHeader(snapshot: snapshot)
+            } else if isLarge {
+                Label("World Time", systemImage: "globe")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(mode == .fullColor ? Palette.accent : Color.secondary)
+                    .widgetAccentable()
             }
-            // A single city fills the width instead of leaving an empty half.
-            let columns = min(columns, max(snapshot.cities.count, 1))
-            let rows = stride(from: 0, to: snapshot.cities.count, by: columns).map {
-                Array(snapshot.cities[$0..<min($0 + columns, snapshot.cities.count)])
-            }
-            VStack(spacing: 6) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, row in
-                    HStack(spacing: 6) {
-                        ForEach(Array(row.enumerated()), id: \.element.id) { colIndex, city in
-                            CityCard(
-                                city: city,
-                                date: snapshot.displayDate,
-                                now: snapshot.now,
-                                compact: !showsHeader,
-                                highlighted: rowIndex == 0 && colIndex == 0
-                            )
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: isLarge ? 18 : (snapshot.isScrubbing ? 3 : 6)) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    GridRow {
+                        ForEach(row) { city in
+                            CityCell(city: city, date: snapshot.displayDate, now: snapshot.now, timeSize: timeSize, showsDetail: cities.count == 1)
                         }
-                        if row.count < columns {
-                            ForEach(0..<(columns - row.count), id: \.self) { _ in Color.clear }
-                        }
+                        if row.count < columns { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
                     }
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             HourStrip(snapshot: snapshot)
         }
     }
@@ -327,26 +349,56 @@ struct RectangularAccessoryView: View {
     let snapshot: WidgetSnapshot
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
+        if snapshot.cities.count == 1, let city = snapshot.cities.first {
+            single(city)
+        } else {
+            list
+        }
+    }
+
+    /// One city: name on top, the time as large as the slot allows.
+    private func single(_ city: City) -> some View {
+        let tz = city.timeZone
+        let offset = TimeMath.dayOffset(snapshot.now, tz, today: snapshot.now)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                DayNightSymbol(date: snapshot.now, tz: tz)
+                Text(city.name).lineLimit(1)
+                if offset != 0 { Text(dayBadge(offset)) }
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.secondary)
+            TimeText(date: snapshot.now, tz: tz, size: 34)
+                .widgetAccentable()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var list: some View {
+        let rowFont: CGFloat = snapshot.cities.count >= 3 ? 14 : 16
+        return VStack(alignment: .leading, spacing: snapshot.cities.count >= 3 ? 0 : 3) {
             ForEach(snapshot.cities) { city in
                 let tz = city.timeZone
                 let offset = TimeMath.dayOffset(snapshot.now, tz, today: snapshot.now)
                 HStack(spacing: 4) {
-                    Image(systemName: TimeMath.isDaytime(snapshot.now, tz) ? "sun.max.fill" : "moon.fill")
-                        .font(.system(size: 10))
-                        .frame(width: 12)
+                    DayNightSymbol(date: snapshot.now, tz: tz)
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 13)
                     Text(city.shortName)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: rowFont - 1, weight: .semibold))
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                     Spacer(minLength: 2)
                     if offset != 0 {
-                        Text(offset > 0 ? "+\(offset)" : "\(offset)")
-                            .font(.system(size: 10, weight: .bold))
+                        Text(dayBadge(offset))
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(.secondary)
                     }
                     Text(TimeMath.shortTime(snapshot.now, tz))
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(.system(size: rowFont, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .widgetAccentable()
                 }
             }
@@ -361,22 +413,30 @@ struct CircularAccessoryView: View {
     var body: some View {
         let city = snapshot.cities[0]
         let tz = city.timeZone
+        let offset = TimeMath.dayOffset(snapshot.now, tz, today: snapshot.now)
         ZStack {
             AccessoryWidgetBackground()
-            VStack(spacing: 0) {
+            VStack(spacing: -1) {
                 Text(city.shortName)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(TimeMath.clock(snapshot.now, tz))
+                    .font(.system(size: 19, weight: .bold, design: .rounded))
+                    .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(TimeMath.clock(snapshot.now, tz))
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
                     .widgetAccentable()
-                Image(systemName: TimeMath.isDaytime(snapshot.now, tz) ? "sun.max.fill" : "moon.fill")
-                    .font(.system(size: 8))
+                Group {
+                    if offset != 0 {
+                        Text(dayBadge(offset))
+                    } else {
+                        DayNightSymbol(date: snapshot.now, tz: tz)
+                    }
+                }
+                .font(.system(size: 11, weight: .bold, design: .rounded))
             }
-            .padding(4)
+            .padding(.horizontal, 6)
         }
     }
 }
@@ -388,6 +448,7 @@ struct InlineAccessoryView: View {
         let parts = snapshot.cities.map { city in
             "\(city.shortName) \(TimeMath.shortTime(snapshot.now, city.timeZone))"
         }
+        // No icon: the inline slot is narrow and two cities need every point.
         Text(parts.joined(separator: " · "))
     }
 }

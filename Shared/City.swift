@@ -25,8 +25,8 @@ struct City: Identifiable, Hashable, Codable, Sendable {
 
     /// Shortest label that still reads naturally: Chinese names up to 4 characters, otherwise the code.
     var shortName: String {
-        if L10n.isChinese, nameZH.count <= 4 { return nameZH }
         if isLocal { return L10n.isChinese ? "本地" : "Local" }
+        if L10n.isChinese, nameZH.count <= 4 { return nameZH }
         return code
     }
 

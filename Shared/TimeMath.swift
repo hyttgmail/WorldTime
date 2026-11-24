@@ -95,7 +95,8 @@ enum TimeMath {
         let sign = diff > 0 ? "+" : "−"
         let minutes = abs(diff) / 60
         let h = minutes / 60, m = minutes % 60
-        return m == 0 ? "\(sign)\(h)h" : "\(sign)\(h):" + String(format: "%02d", m)
+        if m == 0 { return L10n.isChinese ? "\(sign)\(h)小时" : "\(sign)\(h)h" }
+        return "\(sign)\(h):" + String(format: "%02d", m)
     }
 
     /// Human description of how far `target` is from `now`, e.g. "+3h 15m", "−45m".
@@ -104,6 +105,13 @@ enum TimeMath {
         if minutes == 0 { return String(localized: "Now") }
         let sign = minutes > 0 ? "+" : "−"
         let h = abs(minutes) / 60, m = abs(minutes) % 60
+        if L10n.isChinese {
+            switch (h, m) {
+            case (0, _): return "\(sign)\(m) 分钟"
+            case (_, 0): return "\(sign)\(h) 小时"
+            default: return "\(sign)\(h) 小时 \(m) 分"
+            }
+        }
         switch (h, m) {
         case (0, _): return "\(sign)\(m)m"
         case (_, 0): return "\(sign)\(h)h"

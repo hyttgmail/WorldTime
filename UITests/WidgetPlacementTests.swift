@@ -66,26 +66,30 @@ final class WidgetPlacementTests: XCTestCase {
         // buttons are not in the tree, so tap by offsets inside the widget's frame.
         let widget = springboard.icons.matching(NSPredicate(format: "label == 'WorldTime' AND (value == '小组件' OR value == 'Widget')")).firstMatch
         guard widget.waitForExistence(timeout: 3) else { return dump("widget element not found") }
-        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= 390) {
+        let screenWidth = springboard.frame.width
+        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= screenWidth) {
             springboard.swipeLeft()
             sleep(1)
         }
         let f = widget.frame
         print("WIDGET_FRAME: \(f)")
         let topLeft = widget.coordinate(withNormalizedOffset: .zero)
-        // The icon frame includes the name label under the tile (~28 pt), so the tile is
-        // shorter than f.height. Third hour stop (+4h) sits ~143 pt below the frame top.
-        let stopWidth = (f.width - 22) / 12
-        topLeft.withOffset(CGVector(dx: 11 + stopWidth * 2.5, dy: 143)).tap()
+        // The icon frame includes the name label under the tile, so derive the tile height
+        // from the medium widget's aspect ratio (338 x 158). The hour strip (22 pt tall) sits
+        // on the bottom padding; tap the third stop (+4h).
+        let pad: CGFloat = 12
+        let tileHeight = f.width * 158 / 338
+        let stopWidth = (f.width - pad * 2) / 12
+        topLeft.withOffset(CGVector(dx: pad + stopWidth * 2.5, dy: tileHeight - pad - 11)).tap()
         sleep(3)
         attachScreenshot("home-medium-scrubbed")
         // "Now" capsule in the top-right corner of the scrubbed header.
-        topLeft.withOffset(CGVector(dx: f.width - 36, dy: 20)).tap()
+        topLeft.withOffset(CGVector(dx: f.width - 34, dy: 22)).tap()
         sleep(3)
         attachScreenshot("home-medium-reset")
     }
 
-    /// Drags the in-app ruler with a real gesture and checks the panel leaves "Now".
+    /// Drags the in-app time slider with a real gesture and checks the panel leaves "Now".
     func testDragScrubberInApp() throws {
         let app = XCUIApplication()
         app.launch()
@@ -139,7 +143,7 @@ final class WidgetPlacementTests: XCTestCase {
     private func showWidgetPage() -> XCUIElement? {
         let widget = springboard.icons.matching(NSPredicate(format: "label == 'WorldTime' AND (value == '小组件' OR value == 'Widget')")).firstMatch
         guard widget.waitForExistence(timeout: 3) else { return nil }
-        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= 390) {
+        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= springboard.frame.width) {
             springboard.swipeLeft()
             sleep(1)
         }
