@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		20DB02885C445213BEFB0C24 /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		21CDB3DC931D19D051D3C800 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */; };
+		2F341ABF8528006FB695F2B6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8535187D21D64209FCABF7CF /* Assets.xcassets */; };
 		3F1255B91C44B8DE3DC3CA98 /* SnapshotExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */; };
 		61567A414F141B273D0E581C /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		66B1FC9D030A05BF092B2626 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2367ABFB98AF846DAF8A5428 /* WidgetViews.swift */; };
@@ -72,6 +73,7 @@
 		6CFD90D4334BC7F8F4D3EEAE /* City.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = City.swift; sourceTree = "<group>"; };
 		6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotExporter.swift; sourceTree = "<group>"; };
 		7127CEE92A3930F4ACA215E4 /* WorldTimeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeWidget.swift; sourceTree = "<group>"; };
+		8535187D21D64209FCABF7CF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		888A4E4D1C2FC8CC8ADD7F2C /* WorldTime.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WorldTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A3137002DA51E9583BD0638B /* WorldTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WorldTime.entitlements; sourceTree = "<group>"; };
 		A99AE754B1AB9AB227B8134E /* WorldTimeWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WorldTimeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -87,6 +89,7 @@
 		327D519BDB05A0AE83D2E067 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				8535187D21D64209FCABF7CF /* Assets.xcassets */,
 				4CC3497C625ED62DD0964783 /* CityPickerView.swift */,
 				B30F8BC9BD63942B4A3F3AAC /* ContentView.swift */,
 				3C1192DBE2740A2D1B56D8B4 /* Info.plist */,
@@ -268,6 +271,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2F341ABF8528006FB695F2B6 /* Assets.xcassets in Resources */,
 				C037C060FECAC6F6278E0F20 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
