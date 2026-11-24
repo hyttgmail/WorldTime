@@ -39,6 +39,7 @@ struct ScrubberPanel: View {
                 .frame(height: 44)
                 .accessibilityElement()
                 .accessibilityLabel(Text("Time"))
+                .accessibilityIdentifier("scrubber")
                 .accessibilityValue(Text(TimeMath.deltaLabel(from: now, to: target)))
                 .accessibilityAdjustableAction { direction in
                     let delta = direction == .increment ? 60 : -60

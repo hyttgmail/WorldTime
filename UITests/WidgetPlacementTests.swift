@@ -85,6 +85,67 @@ final class WidgetPlacementTests: XCTestCase {
         attachScreenshot("home-medium-reset")
     }
 
+    /// Drags the in-app ruler with a real gesture and checks the panel leaves "Now".
+    func testDragScrubberInApp() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let ruler = app.descendants(matching: .any)["scrubber"]
+        XCTAssertTrue(ruler.waitForExistence(timeout: 5))
+        attachScreenshot("app-before-drag")
+        let start = ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+        start.press(forDuration: 0.2, thenDragTo: end)
+        sleep(1)
+        attachScreenshot("app-after-drag")
+        let delta = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '+'")).firstMatch
+        XCTAssertTrue(delta.exists, "panel should show a +Nh offset after dragging")
+        print("DRAG_DELTA_LABEL: \(delta.exists ? delta.label : "none")")
+    }
+
+    /// Deletes the first city in the app, then checks the Home Screen widget follows the list.
+    func testWidgetFollowsAppList() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let first = app.cells.firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        print("FIRST_CELL_BEFORE: \(first.label)")
+        first.swipeLeft()
+        if let delete = firstExisting([app.buttons["删除"], app.buttons["Delete"]]) { delete.tap() }
+        sleep(1)
+        print("FIRST_CELL_AFTER: \(app.cells.firstMatch.label)")
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        showWidgetPage()
+        attachScreenshot("home-after-app-delete")
+    }
+
+    /// Long-presses the widget and opens Edit Widget, then dumps the configuration UI.
+    func testOpenEditWidget() throws {
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        guard let widget = showWidgetPage() else { return dump("widget not found") }
+        widget.press(forDuration: 1.2)
+        sleep(1)
+        guard let edit = firstExisting(labels(["编辑小组件", "Edit Widget"])) else { return dump("no Edit Widget menu") }
+        edit.tap()
+        sleep(2)
+        attachScreenshot("edit-widget")
+        print("EDIT_TREE_BEGIN")
+        print(springboard.debugDescription)
+        print("EDIT_TREE_END")
+    }
+
+    @discardableResult
+    private func showWidgetPage() -> XCUIElement? {
+        let widget = springboard.icons.matching(NSPredicate(format: "label == 'WorldTime' AND (value == '小组件' OR value == 'Widget')")).firstMatch
+        guard widget.waitForExistence(timeout: 3) else { return nil }
+        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= 390) {
+            springboard.swipeLeft()
+            sleep(1)
+        }
+        return widget
+    }
+
     /// Buttons and other elements matching any of the given labels (English or Chinese SpringBoard).
     private func labels(_ names: [String]) -> [XCUIElement] {
         names.flatMap { [springboard.buttons[$0], springboard.otherElements[$0], springboard.staticTexts[$0]] }

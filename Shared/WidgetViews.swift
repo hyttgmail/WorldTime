@@ -293,6 +293,8 @@ struct GridWidgetView: View {
                 }
                 .frame(height: 16)
             }
+            // A single city fills the width instead of leaving an empty half.
+            let columns = min(columns, max(snapshot.cities.count, 1))
             let rows = stride(from: 0, to: snapshot.cities.count, by: columns).map {
                 Array(snapshot.cities[$0..<min($0 + columns, snapshot.cities.count)])
             }

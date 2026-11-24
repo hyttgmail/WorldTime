@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var store: CityStore
-    @State private var showingPicker = UserDefaults.standard.bool(forKey: "demoShowPicker")
+    @State private var showingPicker = ContentView.initialShowPicker
     /// Minutes from now chosen on the scrubber; 0 means live time. Local to the app on purpose.
     @State private var offsetMinutes: Int = ContentView.initialOffset
 
@@ -47,6 +47,14 @@ struct ContentView: View {
                 CityPickerView()
             }
         }
+    }
+
+    private static var initialShowPicker: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "demoShowPicker")
+        #else
+        return false
+        #endif
     }
 
     private static var initialOffset: Int {
