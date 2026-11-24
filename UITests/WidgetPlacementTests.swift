@@ -125,6 +125,29 @@ final class WidgetPlacementTests: XCTestCase {
     }
 
     /// Long-presses the widget and opens Edit Widget, then dumps the configuration UI.
+    /// Screenshots edit mode, then landscape, to check the layout where bars may move to a side
+    /// (iPhone Duo) or the height becomes compact.
+    func testEditModeAndLandscape() throws {
+        let app = XCUIApplication()
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["scrubber"].waitForExistence(timeout: 5))
+        // The last row must scroll clear of the floating scrubber.
+        for _ in 0..<4 { app.swipeUp() }
+        sleep(1)
+        attachScreenshot("app-scrolled-bottom")
+        for _ in 0..<4 { app.swipeDown() }
+        if let edit = [app.buttons["编辑"], app.buttons["Edit"]].first(where: { $0.exists }) { edit.tap() }
+        sleep(1)
+        attachScreenshot("app-edit-mode")
+        if let done = [app.buttons["完成"], app.buttons["Done"]].first(where: { $0.exists }) { done.tap() }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        attachScreenshot("app-landscape")
+        print("APP_FRAME_LANDSCAPE: \(app.windows.firstMatch.frame)")
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
+    }
+
     func testOpenEditWidget() throws {
         XCUIDevice.shared.press(.home)
         sleep(2)

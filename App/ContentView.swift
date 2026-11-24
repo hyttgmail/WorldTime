@@ -10,49 +10,61 @@ struct ContentView: View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
                 let now = context.date
-                let shown = now.addingTimeInterval(TimeInterval(offsetMinutes) * 60)
-                List {
-                    ForEach(store.cities) { city in
-                        CityRow(city: city, date: shown, now: now, isPreviewing: offsetMinutes != 0)
-                    }
-                    .onDelete(perform: store.remove)
-                    .onMove(perform: store.move)
-
-                    if !store.cities.isEmpty {
-                        Text("Widgets show the first cities in this list: Small 2, Medium 4, Large 8, Lock Screen 1–3. Drag to reorder, or long-press a widget and choose Edit Widget to pick its own cities.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .listRowSeparator(.hidden)
-                            .padding(.top, 8)
-                    }
-                }
-                .listStyle(.plain)
-                .overlay {
-                    if store.cities.isEmpty {
-                        ContentUnavailableView {
-                            Label("No cities yet", systemImage: "globe")
-                        } description: {
-                            Text("Add the cities you want to compare.")
-                        } actions: {
-                            Button("Add City") { showingPicker = true }
-                                .buttonStyle(.borderedProminent)
-                        }
-                    }
-                }
-                .bottomBar {
-                    ScrubberPanel(now: now, offsetMinutes: $offsetMinutes)
-                }
+                arranged(now: now)
             }
             .navigationTitle("World Time")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingPicker = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(Text("Add City"))
+                    // Title and symbol: on iPhone Duo the bar can move to a vertical edge,
+                    // and the HIG asks for both on every item that isn't text-only.
+                    Button { showingPicker = true } label: { Label("Add City", systemImage: "plus") }
                 }
             }
             .sheet(isPresented: $showingPicker) {
                 CityPickerView()
+            }
+        }
+    }
+
+    /// List with the scrubber floating over its bottom edge.
+    // An overlay ArrangementView (iOS 27.1+) would move the scrubber across the fold on a
+    // partly folded iPhone Duo, but by default it pins the panel to the top and does not inset
+    // the list, so the scroll-edge bottom bar stays until that posture can be tested.
+    private func arranged(now: Date) -> some View {
+        cityList(now: now).bottomBar {
+            ScrubberPanel(now: now, offsetMinutes: $offsetMinutes)
+        }
+    }
+
+    private func cityList(now: Date) -> some View {
+        let shown = now.addingTimeInterval(TimeInterval(offsetMinutes) * 60)
+        return List {
+            ForEach(store.cities) { city in
+                CityRow(city: city, date: shown, now: now, isPreviewing: offsetMinutes != 0)
+            }
+            .onDelete(perform: store.remove)
+            .onMove(perform: store.move)
+
+            if !store.cities.isEmpty {
+                Text("Widgets show the first cities in this list: Small 2, Medium 4, Large 8, Lock Screen 1–3. Drag to reorder, or long-press a widget and choose Edit Widget to pick its own cities.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .listRowSeparator(.hidden)
+                    .padding(.top, 8)
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if store.cities.isEmpty {
+                ContentUnavailableView {
+                    Label("No cities yet", systemImage: "globe")
+                } description: {
+                    Text("Add the cities you want to compare.")
+                } actions: {
+                    Button("Add City") { showingPicker = true }
+                        .buttonStyle(.borderedProminent)
+                }
             }
         }
     }
@@ -93,6 +105,7 @@ struct CityRow: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
                 Text(city.name)
                     .font(.title2)
                     .lineLimit(1)
