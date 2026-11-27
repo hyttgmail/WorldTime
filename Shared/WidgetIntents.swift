@@ -122,6 +122,23 @@ struct SetScrubTimeIntent: AppIntent {
     }
 }
 
+struct ToggleAnchorIntent: AppIntent {
+    static var title: LocalizedStringResource { "Set Anchor City" }
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "City") var cityID: String
+
+    init() {}
+    init(cityID: String) { self.cityID = cityID }
+
+    func perform() async throws -> some IntentResult {
+        SharedStore.toggleAnchor(cityID)
+        // The anchor is shared: other widgets showing this city follow it too.
+        SharedStore.reloadWidgets()
+        return .result()
+    }
+}
+
 struct ResetScrubIntent: AppIntent {
     static var title: LocalizedStringResource { "Back to Now" }
     static var isDiscoverable: Bool { false }

@@ -7,9 +7,24 @@ struct WidgetSnapshot {
     let cities: [City]
     /// Home Screen preview target; nil means live time.
     let scrubTarget: Date?
+    /// The anchor city chosen in the app or a widget, see `SharedStore.anchorID`.
+    var anchorID: String? = nil
 
     var displayDate: Date { scrubTarget ?? now }
     var isScrubbing: Bool { scrubTarget != nil }
+
+    /// The anchor as far as this widget can honour it: it must be one of the cities shown here,
+    /// or the hour labels would follow a clock the widget does not show; and it must be a whole
+    /// number of hours from the device, because the stops are whole device hours and "9" under a
+    /// stop that is 9:30 there would be wrong.
+    var anchor: City? {
+        guard let city = cities.first(where: { $0.id == anchorID }), !city.isLocal else { return nil }
+        let gap = city.timeZone.secondsFromGMT(for: now) - TimeZone.current.secondsFromGMT(for: now)
+        return gap % 3600 == 0 ? city : nil
+    }
+
+    /// The clock the hour strip and the Preview header are read on.
+    var stripZone: TimeZone { anchor?.timeZone ?? .current }
 }
 
 extension WidgetFamily {
@@ -117,6 +132,9 @@ struct CityCell: View {
     let timeSize: CGFloat
     /// Adds "Today, +8h" under the time; used when a widget shows a single city.
     var showsDetail = false
+    /// Marks the city whose clock the hour strip follows.
+    var isAnchor = false
+    @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         let tz = city.timeZone
@@ -139,6 +157,13 @@ struct CityCell: View {
                         .font(.system(size: 11, weight: .bold, design: .rounded))
                         .foregroundStyle(.secondary)
                         .accessibilityLabel(Text(TimeMath.dayLabel(offset)))
+                }
+                if isAnchor {
+                    Circle()
+                        .frame(width: 5, height: 5)
+                        .foregroundStyle(mode == .fullColor ? Palette.accent : Color.primary)
+                        .widgetAccentable()
+                        .accessibilityHidden(true)
                 }
             }
             TimeText(date: date, tz: tz, size: timeSize)
@@ -193,11 +218,10 @@ struct PreviewHeader: View {
 
     /// "Preview 23:00 · Tomorrow"
     private var previewText: String {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = .current
-        let days = cal.dateComponents([.day], from: cal.startOfDay(for: snapshot.now),
-                                      to: cal.startOfDay(for: snapshot.displayDate)).day ?? 0
-        let time = TimeMath.shortTime(snapshot.displayDate, .current)
+        // On the same clock as the hour strip below it, so the selected stop and this time agree.
+        let zone = snapshot.stripZone
+        let days = TimeMath.dayOffset(snapshot.displayDate, zone, today: snapshot.now)
+        let time = TimeMath.shortTime(snapshot.displayDate, zone)
         let preview = String(localized: "Preview \(time)")
         return days == 0 || !showsDay ? preview : "\(preview) · \(TimeMath.dayLabel(days))"
     }
@@ -232,7 +256,7 @@ struct HourStrip: View {
             ForEach(stops, id: \.self) { stop in
                 let isSelected = abs(stop.timeIntervalSince(selected)) < 1
                 Button(intent: SetScrubTimeIntent(target: stop)) {
-                    Text(TimeMath.hourTick(stop))
+                    Text(TimeMath.hourTick(stop, snapshot.stripZone))
                         .font(.system(size: 11, weight: isSelected ? .bold : .medium, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(isSelected ? selectedText : Color.secondary)
@@ -337,7 +361,7 @@ struct GridWidgetView: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     GridRow {
                         ForEach(row) { city in
-                            CityCell(city: city, date: snapshot.displayDate, now: snapshot.now, timeSize: timeSize, showsDetail: cities.count == 1)
+                            cell(city, timeSize: timeSize)
                         }
                         if row.count < columns { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
                     }
@@ -345,6 +369,19 @@ struct GridWidgetView: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             HourStrip(snapshot: snapshot)
+        }
+    }
+
+    /// With several cities, tapping one makes it the anchor of the hour strip.
+    @ViewBuilder private func cell(_ city: City, timeSize: CGFloat) -> some View {
+        let single = snapshot.cities.count == 1
+        let content = CityCell(city: city, date: snapshot.displayDate, now: snapshot.now, timeSize: timeSize,
+                               showsDetail: single, isAnchor: snapshot.anchor?.id == city.id)
+        if single {
+            content
+        } else {
+            Button(intent: ToggleAnchorIntent(cityID: city.id)) { content }
+                .buttonStyle(.plain)
         }
     }
 }

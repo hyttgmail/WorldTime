@@ -28,6 +28,26 @@ final class ScrubTests: XCTestCase {
         XCTAssertFalse(app.buttons["Now"].exists, "Now button still shown in live time")
     }
 
+    /// Tapping a row makes its city the anchor: the scrubber's summary is then read on that
+    /// city's clock; tapping it again goes back to local time.
+    func testRowTapSetsAnchor() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoHourCycle", "system", "-demoScrubMinutes", "195", "-demoCities", "local,new_york,london,tokyo"]
+        app.launch()
+        let tokyo = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tokyo'")).firstMatch
+        XCTAssertTrue(tokyo.waitForExistence(timeout: 3), "no Tokyo row")
+        func summary(_ prefix: String) -> XCUIElement {
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+        }
+        if !summary("Local Time ").exists { tokyo.tap() }   // an anchor left by an earlier run
+
+        tokyo.tap()
+        XCTAssertTrue(summary("Tokyo ").waitForExistence(timeout: 2), "summary does not follow the anchor")
+        shoot("anchor-tokyo")
+        tokyo.tap()
+        XCTAssertTrue(summary("Local Time ").waitForExistence(timeout: 2), "anchor not cleared by a second tap")
+    }
+
     private func shoot(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()
         if let dir = ProcessInfo.processInfo.environment["SHOT_DIR"] {

@@ -24,6 +24,7 @@ struct WorldTimeApp: App {
                         WindowAppearance.apply(settings.appearance)
                         // A widget may have changed or ended the preview while the app was away.
                         scrub.adoptShared()
+                        store.reloadAnchor()
                     } else {
                         scrub.flush()
                     }

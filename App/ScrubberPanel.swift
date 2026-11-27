@@ -7,6 +7,7 @@ struct ScrubberPanel: View {
     let now: Date
     @EnvironmentObject private var scrub: ScrubModel
     @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var store: CityStore
 
     static let sliderMinutes = 12 * 60
     static let step = 15
@@ -25,7 +26,7 @@ struct ScrubberPanel: View {
                         .monospacedDigit()
                         .foregroundStyle(isPreviewing ? settings.accent.color : .primary)
                         .contentTransition(.numericText())
-                    Text(target.map(localSummary) ?? String(localized: "Drag to compare times"))
+                    Text(target.map(anchorSummary) ?? String(localized: "Drag to compare times"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
@@ -145,12 +146,12 @@ struct ScrubberPanel: View {
             .monospacedDigit()
     }
 
-    /// "Local Time 01:20 · Tomorrow"
-    private func localSummary(_ target: Date) -> String {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = .current
-        let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: target)).day ?? 0
-        return "\(CityCatalog.local.name) \(TimeMath.shortTime(target, .current)) · \(TimeMath.dayLabel(days))"
+    /// "Local Time 01:20 · Tomorrow", or the same for the anchor city: "Tokyo 17:20 · Tomorrow".
+    /// The day is counted from today here, as in the list.
+    private func anchorSummary(_ target: Date) -> String {
+        let city = store.anchor ?? CityCatalog.local
+        let days = TimeMath.dayOffset(target, city.timeZone, today: now)
+        return "\(city.name) \(TimeMath.shortTime(target, city.timeZone)) · \(TimeMath.dayLabel(days))"
     }
 }
 

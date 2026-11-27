@@ -15,6 +15,7 @@ enum SharedStore {
         static let cityIDs = "cityIDs"
         static let scrubTarget = "scrubTarget"
         static let scrubExpires = "scrubExpires"
+        static let anchorID = "anchorID"
     }
 
     static var defaults: UserDefaults {
@@ -39,6 +40,20 @@ enum SharedStore {
 
     static var cities: [City] {
         cityIDs.compactMap(CityCatalog.city(id:))
+    }
+
+    // MARK: Anchor city
+
+    /// The city whose clock the preview is read on: the scrubber's summary in the app, the hour
+    /// strip in a widget. Nil means local time.
+    static var anchorID: String? {
+        get { defaults.string(forKey: Key.anchorID) }
+        set { defaults.set(newValue, forKey: Key.anchorID) }
+    }
+
+    /// Tapping a city makes it the anchor; tapping the anchor again, or Local Time, clears it.
+    static func toggleAnchor(_ cityID: String) {
+        anchorID = (cityID == City.localID || cityID == anchorID) ? nil : cityID
     }
 
     // MARK: Preview shared by the app and the Home Screen widgets (never read by Lock Screen widgets)

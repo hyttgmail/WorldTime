@@ -73,7 +73,9 @@ enum SnapshotExporter {
                     let snapshot = WidgetSnapshot(
                         now: now,
                         cities: Array(cities.prefix(count)),
-                        scrubTarget: v.scrub ? scrubTarget : nil
+                        scrubTarget: v.scrub ? scrubTarget : nil,
+                        // -demoAnchor buenos_aires: draw with an anchor city.
+                        anchorID: UserDefaults.standard.string(forKey: "demoAnchor")
                     )
                     let view = SnapshotFrame(family: family, size: size, mode: v.mode) {
                         WorldTimeWidgetView(snapshot: snapshot, family: family)

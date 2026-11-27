@@ -114,11 +114,28 @@ struct CityRow: View {
     let isPreviewing: Bool
     /// Observed so that a change in Settings redraws the row at once, not at the next minute.
     @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var store: CityStore
+    @Environment(\.editMode) private var editMode
 
+    /// Tapping a row makes its city the anchor: the clock the scrubber's summary is read on.
     var body: some View {
+        let isAnchor = store.anchorID == city.id
+        Button {
+            // While editing, a tap belongs to the delete and reorder controls.
+            guard editMode?.wrappedValue.isEditing != true else { return }
+            withAnimation(.snappy) { store.toggleAnchor(city) }
+        } label: {
+            content(isAnchor: isAnchor)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isAnchor ? .isSelected : [])
+        .accessibilityHint(Text("Reads the preview on this city's clock"))
+    }
+
+    private func content(isAnchor: Bool) -> some View {
         let tz = city.timeZone
         let offset = TimeMath.dayOffset(date, tz, today: now)
-        HStack(alignment: .center, spacing: 12) {
+        return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
                     if settings.showsDayNight { AppDayNightSymbol(date: date, tz: tz) }
@@ -128,10 +145,18 @@ struct CityRow: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
-                Text(city.name)
-                    .font(.title2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                HStack(spacing: 6) {
+                    Text(city.name)
+                        .font(.title2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    if isAnchor {
+                        Circle()
+                            .fill(settings.accent.color)
+                            .frame(width: 7, height: 7)
+                            .accessibilityHidden(true)
+                    }
+                }
             }
             Spacer(minLength: 8)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -148,6 +173,7 @@ struct CityRow: View {
             .lineLimit(1)
         }
         .padding(.vertical, 6)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 

@@ -34,7 +34,7 @@ struct WorldTimeProvider: AppIntentTimelineProvider {
         let cities = WidgetLimits.cities(for: family, configured: configured)
         return WorldTimeEntry(
             date: date,
-            snapshot: WidgetSnapshot(now: date, cities: cities, scrubTarget: scrub?.target),
+            snapshot: WidgetSnapshot(now: date, cities: cities, scrubTarget: scrub?.target, anchorID: SharedStore.anchorID),
             family: family
         )
     }

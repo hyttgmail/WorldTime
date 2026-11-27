@@ -4,6 +4,8 @@ import SwiftUI
 @MainActor
 final class CityStore: ObservableObject {
     @Published private(set) var cities: [City]
+    /// See `SharedStore.anchorID`; nil is local time.
+    @Published private(set) var anchorID: String? = SharedStore.anchorID
 
     init() {
         #if DEBUG
@@ -16,6 +18,20 @@ final class CityStore: ObservableObject {
     }
 
     func contains(_ city: City) -> Bool { cities.contains { $0.id == city.id } }
+
+    /// The anchor city; a widget may have picked one that is not in the list.
+    var anchor: City? { anchorID.flatMap(CityCatalog.city(id:)) }
+
+    func toggleAnchor(_ city: City) {
+        SharedStore.toggleAnchor(city.id)
+        anchorID = SharedStore.anchorID
+        SharedStore.reloadWidgets()
+    }
+
+    /// A widget may have changed the anchor while the app was away.
+    func reloadAnchor() {
+        anchorID = SharedStore.anchorID
+    }
 
     func toggle(_ city: City) {
         if contains(city) { cities.removeAll { $0.id == city.id } } else { cities.append(city) }
@@ -45,6 +61,11 @@ final class CityStore: ObservableObject {
 
     private func save() {
         SharedStore.cityIDs = cities.map(\.id)
+        // An anchor that left the list goes with it.
+        if let anchorID, !cities.contains(where: { $0.id == anchorID }) {
+            SharedStore.anchorID = nil
+            self.anchorID = nil
+        }
         SharedStore.reloadWidgets()
     }
 }
