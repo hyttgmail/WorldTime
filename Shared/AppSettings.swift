@@ -37,6 +37,7 @@ enum AppSettings {
         static let accent = "accent"
         static let hourCycle = "hourCycle"
         static let hidesDayNight = "hidesDayNight"
+        static let showsLocalOnLockScreen = "showsLocalOnLockScreen"
     }
 
     static var appearance: Appearance {
@@ -58,5 +59,12 @@ enum AppSettings {
     static var showsDayNight: Bool {
         get { !SharedStore.defaults.bool(forKey: Key.hidesDayNight) }
         set { SharedStore.defaults.set(!newValue, forKey: Key.hidesDayNight) }
+    }
+
+    /// Whether a Lock Screen widget that follows the app list includes Local Time. Off unless
+    /// chosen: the Lock Screen's own clock already shows the local time.
+    static var showsLocalOnLockScreen: Bool {
+        get { SharedStore.defaults.bool(forKey: Key.showsLocalOnLockScreen) }
+        set { SharedStore.defaults.set(newValue, forKey: Key.showsLocalOnLockScreen) }
     }
 }

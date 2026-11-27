@@ -87,6 +87,12 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
                     .listRowSeparator(.hidden)
                     .padding(.top, 8)
+                if !settings.showsLocalOnLockScreen, store.cities.contains(where: \.isLocal), store.cities.count > 1 {
+                    Text("Lock Screen widgets leave out Local Time. You can change this in Settings.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .listRowSeparator(.hidden)
+                }
             }
         }
         .listStyle(.plain)

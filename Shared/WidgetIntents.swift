@@ -79,8 +79,18 @@ enum WidgetLimits {
     /// Configured cities if any, otherwise the first N cities from the app list.
     static func cities(for family: WidgetFamily, configured: [CityEntity]?) -> [City] {
         let picked = (configured ?? []).compactMap(\.city)
-        let source = picked.isEmpty ? SharedStore.cities : picked
+        let source = picked.isEmpty ? listCities(for: family) : picked
         return Array(source.prefix(maxCities(for: family)))
+    }
+
+    /// The app list as a widget of this family follows it. A Lock Screen widget leaves out Local
+    /// Time unless the setting says otherwise, and keeps it when it is the only city: an empty
+    /// widget would tell the user to add cities they already have.
+    static func listCities(for family: WidgetFamily) -> [City] {
+        let list = SharedStore.cities
+        guard family.isAccessory, !AppSettings.showsLocalOnLockScreen else { return list }
+        let others = list.filter { !$0.isLocal }
+        return others.isEmpty ? list : others
     }
 }
 

@@ -29,6 +29,13 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    @Published var showsLocalOnLockScreen = AppSettings.showsLocalOnLockScreen {
+        didSet {
+            AppSettings.showsLocalOnLockScreen = showsLocalOnLockScreen
+            SharedStore.reloadWidgets()
+        }
+    }
+
     init() {
         #if DEBUG
         // Screenshot hooks: -demoAccent blue -demoHourCycle twelve -demoAppearance dark -demoHideDayNight YES

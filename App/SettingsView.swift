@@ -25,6 +25,11 @@ struct SettingsView: View {
                     Toggle("Day and Night Symbols", isOn: $settings.showsDayNight)
                 }
                 Section {
+                    Toggle("Local Time in Lock Screen Widgets", isOn: $settings.showsLocalOnLockScreen)
+                } footer: {
+                    Text("The Lock Screen already shows your local time, so its widgets leave it out and show the next cities of your list. A widget with its own cities shows exactly those.")
+                }
+                Section {
                     // The app's language is a system setting; this row leads there.
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

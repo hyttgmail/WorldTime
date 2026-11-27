@@ -93,6 +93,7 @@ enum SnapshotExporter {
             }
         }
         let status = "appGroup=\(SharedStore.isAppGroupAvailable) cities=\(SharedStore.cityIDs.joined(separator: ","))"
+            + "\nlock=\(WidgetLimits.listCities(for: .accessoryRectangular).prefix(3).map(\.shortName).joined(separator: ","))"
             + "\nnames=\(SharedStore.cities.map { "\($0.name) [\($0.shortName)]" }.joined(separator: ", "))"
         try? status.write(to: dir.appendingPathComponent("done.txt"), atomically: true, encoding: .utf8)
     }
