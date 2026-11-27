@@ -5,6 +5,8 @@ struct ContentView: View {
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var scrub: ScrubModel
     @EnvironmentObject private var flight: FlightStore
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var showingFlight = ContentView.initialShowFlight
     @State private var showingPicker = ContentView.initialShowPicker
     @State private var showingSettings = ContentView.initialShowSettings
@@ -72,14 +74,32 @@ struct ContentView: View {
         }
     }
 
-    /// List with the scrubber floating over its bottom edge.
-    // Kept as a scroll-edge bottom bar rather than an overlay ArrangementView (iOS 27.1+), which
-    // by default pins the panel to the top and does not inset the list. The fold of a partly
-    // folded iPhone Duo is handled by `avoidingFold()` instead.
-    private func arranged(now: Date) -> some View {
-        cityList(now: now).bottomBar {
-            ScrubberPanel(now: now)
-                .avoidingFold()
+    /// A wide window has room for a second column: an iPad, or an iPhone on its side, where the
+    /// floating scrubber would leave about two rows of the list in view.
+    private var isWide: Bool {
+        horizontalSizeClass == .regular || verticalSizeClass == .compact
+    }
+
+    /// Narrow: the list with the scrubber floating over its bottom edge.
+    /// Wide: the list beside the overview pane, which holds the scrubber. The two halves are
+    /// equal, so the fold of an open iPhone Duo falls on the divider.
+    // The narrow form is a scroll-edge bottom bar rather than an overlay ArrangementView
+    // (iOS 27.1+), which by default pins the panel to the top and does not inset the list. The
+    // fold of a partly folded iPhone Duo is handled by `avoidingFold()` instead.
+    @ViewBuilder private func arranged(now: Date) -> some View {
+        if isWide {
+            HStack(spacing: 0) {
+                cityList(now: now)
+                    .frame(maxWidth: .infinity)
+                Divider()
+                OverviewPane(now: now)
+                    .frame(maxWidth: .infinity)
+            }
+        } else {
+            cityList(now: now).bottomBar {
+                ScrubberPanel(now: now)
+                    .avoidingFold()
+            }
         }
     }
 
