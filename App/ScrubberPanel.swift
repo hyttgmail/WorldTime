@@ -26,7 +26,7 @@ struct ScrubberPanel: View {
                         .monospacedDigit()
                         .foregroundStyle(isPreviewing ? settings.accent.color : .primary)
                         .contentTransition(.numericText())
-                    Text(target.map(anchorSummary) ?? String(localized: "Drag to compare times"))
+                    Text(scrub.notice ?? target.map(anchorSummary) ?? String(localized: "Drag to compare times"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
@@ -54,6 +54,7 @@ struct ScrubberPanel: View {
         .padding(.horizontal, 12)
         .padding(.bottom, 4)
         .animation(.snappy, value: isPreviewing)
+        .animation(.snappy, value: scrub.notice)
         // One tick of haptic feedback per hour crossed.
         .sensoryFeedback(.selection, trigger: scrub.hapticHour)
     }

@@ -12,8 +12,11 @@ final class ScrubModel: ObservableObject {
     /// Whole hours of the last offset the user chose: the trigger for one haptic tick per hour.
     /// Not derived from the offset, which shrinks by itself as the minutes pass.
     @Published private(set) var hapticHour = 0
+    /// A short message shown in the scrubber for a moment, such as what a jump was for.
+    @Published private(set) var notice: String?
 
     private var commitTask: Task<Void, Never>?
+    private var noticeTask: Task<Void, Never>?
     private var isDemo = false
 
     init() {
@@ -57,6 +60,15 @@ final class ScrubModel: ObservableObject {
         scheduleCommit()
     }
 
+    /// Moves the preview to an exact moment, held within a day of now.
+    func setTarget(_ target: Date, now: Date) {
+        let range = TimeInterval(Self.rangeMinutes) * 60
+        let held = min(max(target, now.addingTimeInterval(-range)), now.addingTimeInterval(range))
+        scrub = SharedStore.Scrub(target: held, expires: now.addingTimeInterval(SharedStore.scrubLifetime))
+        hapticHour = Int((held.timeIntervalSince(now) / 3600).rounded(.down))
+        scheduleCommit()
+    }
+
     func shift(byMinutes delta: Int, now: Date) {
         setOffset(offsetMinutes(at: now) + delta, now: now)
     }
@@ -65,6 +77,17 @@ final class ScrubModel: ObservableObject {
         scrub = nil
         hapticHour = 0
         scheduleCommit()
+    }
+
+    func announce(_ text: String) {
+        notice = text
+        AccessibilityNotification.Announcement(text).post()
+        noticeTask?.cancel()
+        noticeTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            self?.notice = nil
+        }
     }
 
     /// On returning to the app: take over the preview a widget left, or drop ours if it is gone.

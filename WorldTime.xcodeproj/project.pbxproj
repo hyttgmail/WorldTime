@@ -35,6 +35,7 @@
 		88F3124A8E979A529733C1C8 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */; };
 		8CF0CD5CFA577F947F6F7E03 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */; };
 		8E607928212AF14809798368 /* WorldTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA2E574D60A312162AAFD14 /* WorldTimeApp.swift */; };
+		92DA3B9EE90E8AA279EACBCC /* MeetingFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378DD0119016D8720085CBDD /* MeetingFinder.swift */; };
 		9C7EFDDC73D5664BC6AE5F5A /* CityPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC3A0D14DA433CF320CAE71 /* CityPicker.swift */; };
 		9CCD5443FBE2A2D3046ACD46 /* ClockLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2857B79EFD17A5E60B2D5413 /* ClockLiveActivity.swift */; };
 		AD9AF0D0855CAB759238A7B7 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E40BFE0A92C72F85CE351E /* Palette.swift */; };
@@ -103,6 +104,7 @@
 		2C59B76DD4BDAFEEC2C804AC /* WorldTimeMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeMacApp.swift; sourceTree = "<group>"; };
 		2F56C646E7221E4B141B028F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMath.swift; sourceTree = "<group>"; };
+		378DD0119016D8720085CBDD /* MeetingFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingFinder.swift; sourceTree = "<group>"; };
 		3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		3C004601AABE083CCDD8EA4C /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
 		3C1192DBE2740A2D1B56D8B4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -167,6 +169,7 @@
 				B30F8BC9BD63942B4A3F3AAC /* ContentView.swift */,
 				3C1192DBE2740A2D1B56D8B4 /* Info.plist */,
 				A384F60878E0DBD6EA1916C7 /* LiveActivityProbe.swift */,
+				378DD0119016D8720085CBDD /* MeetingFinder.swift */,
 				F2F3C7BB9504DB0E0348F2AB /* ScrubberPanel.swift */,
 				71EAC892698C284CF72A58FB /* ScrubModel.swift */,
 				28B601E03BE533957F033AA6 /* SettingsStore.swift */,
@@ -463,6 +466,7 @@
 				ADECFBF010E8346789F1CCD2 /* ClockActivity.swift in Sources */,
 				6881B639D3E181059996CF6D /* ContentView.swift in Sources */,
 				0D410FCFBD8105EE71549B7C /* LiveActivityProbe.swift in Sources */,
+				92DA3B9EE90E8AA279EACBCC /* MeetingFinder.swift in Sources */,
 				AD9AF0D0855CAB759238A7B7 /* Palette.swift in Sources */,
 				BA66F8E976C0F3409855C61A /* ScrubModel.swift in Sources */,
 				FEACC645B05E9E5EC2615FBA /* ScrubberPanel.swift in Sources */,

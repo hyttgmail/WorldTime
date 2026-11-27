@@ -18,6 +18,9 @@ struct ContentView: View {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button { previewBestMeetingTime() } label: { Label("Best Meeting Time", systemImage: "calendar.badge.clock") }
+                            .disabled(store.cities.count < 2)
+                        Divider()
                         Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
                     } label: {
                         Label("More", systemImage: "ellipsis")
@@ -43,6 +46,18 @@ struct ContentView: View {
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
             }
+        }
+    }
+
+    /// Jumps the preview to the hour, within the coming day, at which the listed cities overlap
+    /// best in working and waking hours.
+    private func previewBestMeetingTime() {
+        let now = Date()
+        let best = MeetingFinder.bestHour(for: store.cities, now: now)
+        withAnimation(.snappy) {
+            // The current hour is the best: that is now, not a preview of a few minutes ago.
+            if best <= now { scrub.reset() } else { scrub.setTarget(best, now: now) }
+            scrub.announce(String(localized: "Best overlap of working hours"))
         }
     }
 

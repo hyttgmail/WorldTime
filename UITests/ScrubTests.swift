@@ -48,6 +48,20 @@ final class ScrubTests: XCTestCase {
         XCTAssertTrue(summary("Local Time ").waitForExistence(timeout: 2), "anchor not cleared by a second tap")
     }
 
+    /// The menu command jumps the preview to the best hour of the coming day and says why.
+    func testBestMeetingTime() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoHourCycle", "system", "-demoCities", "local,new_york,london,tokyo"]
+        app.launch()
+        app.buttons["More"].firstMatch.tap()
+        app.buttons["Best Meeting Time"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Best overlap of working hours"].waitForExistence(timeout: 2), "no notice")
+        shoot("meeting-notice")
+        sleep(4)   // the notice gives way to the usual summary
+        shoot("meeting")
+        if app.buttons["Now"].exists { app.buttons["Now"].tap() }
+    }
+
     private func shoot(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()
         if let dir = ProcessInfo.processInfo.environment["SHOT_DIR"] {
