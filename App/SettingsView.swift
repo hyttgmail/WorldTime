@@ -17,6 +17,11 @@ struct SettingsView: View {
                     LabeledContent("Accent Color") { accentSwatches }
                 }
                 Section {
+                    Picker("Time Format", selection: $settings.hourCycle) {
+                        Text("System").tag(AppSettings.HourCycle.system)
+                        Text("12-Hour").tag(AppSettings.HourCycle.twelve)
+                        Text("24-Hour").tag(AppSettings.HourCycle.twentyFour)
+                    }
                     Toggle("Day and Night Symbols", isOn: $settings.showsDayNight)
                 }
                 Section {

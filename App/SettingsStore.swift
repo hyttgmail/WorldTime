@@ -15,6 +15,13 @@ final class SettingsStore: ObservableObject {
         }
     }
 
+    @Published var hourCycle = AppSettings.hourCycle {
+        didSet {
+            AppSettings.hourCycle = hourCycle
+            SharedStore.reloadWidgets()
+        }
+    }
+
     @Published var showsDayNight = AppSettings.showsDayNight {
         didSet {
             AppSettings.showsDayNight = showsDayNight
@@ -24,12 +31,16 @@ final class SettingsStore: ObservableObject {
 
     init() {
         #if DEBUG
-        // Screenshot hooks: -demoAccent blue -demoAppearance dark -demoHideDayNight YES
+        // Screenshot hooks: -demoAccent blue -demoHourCycle twelve -demoAppearance dark -demoHideDayNight YES
         // Written straight to the shared values: property observers do not run inside an initializer.
         let args = UserDefaults.standard
         if let value = args.string(forKey: "demoAccent").flatMap(AppSettings.Accent.init(rawValue:)) {
             AppSettings.accent = value
             accent = value
+        }
+        if let value = args.string(forKey: "demoHourCycle").flatMap(AppSettings.HourCycle.init(rawValue:)) {
+            AppSettings.hourCycle = value
+            hourCycle = value
         }
         if let value = args.string(forKey: "demoAppearance").flatMap(AppSettings.Appearance.init(rawValue:)) {
             AppSettings.appearance = value

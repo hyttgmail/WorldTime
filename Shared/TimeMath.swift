@@ -12,14 +12,24 @@ enum TimeMath {
         Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
     }
 
+    /// Hour field of a date template: "j" is the locale's own choice, which the Time Format
+    /// setting can override with an explicit 12- or 24-hour field.
+    private static var hourField: String {
+        switch AppSettings.hourCycle {
+        case .system: return "j"
+        case .twelve: return "h"
+        case .twentyFour: return "H"
+        }
+    }
+
     /// The locale's hour pattern without its quoted literals: "h a", "HH" (German "HH 'Uhr'"),
     /// "B h" (Hindi, Urdu and Chinese in Taiwan name the part of the day instead of AM/PM).
     private static var hourPattern: String {
-        (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "")
+        (DateFormatter.dateFormat(fromTemplate: hourField, options: 0, locale: .current) ?? "")
             .replacingOccurrences(of: "'[^']*'", with: "", options: .regularExpression)
     }
 
-    /// Whether the user's locale shows a 12-hour clock.
+    /// Whether times are shown on a 12-hour clock: the Time Format setting, or the user's locale.
     static var uses12Hour: Bool {
         let pattern = hourPattern
         return pattern.contains("h") || pattern.contains("K")
@@ -29,7 +39,8 @@ enum TimeMath {
     nonisolated(unsafe) private static var cache: [String: DateFormatter] = [:]
 
     private static func formatter(_ format: String, _ tz: TimeZone, template: Bool) -> DateFormatter {
-        let key = "\(format)|\(tz.identifier)|\(template)"
+        // The hour cycle is part of the key: a template resolves differently once the setting changes.
+        let key = "\(format)|\(tz.identifier)|\(template)|\(AppSettings.hourCycle.rawValue)"
         cacheLock.lock()
         defer { cacheLock.unlock() }
         if let f = cache[key] { return f }
@@ -65,7 +76,7 @@ enum TimeMath {
 
     /// Full localized short time, e.g. "9:41 PM" or "下午9:41" or "21:41".
     static func shortTime(_ date: Date, _ tz: TimeZone) -> String {
-        formatter("jmm", tz, template: true).string(from: date)
+        formatter(hourField + "mm", tz, template: true).string(from: date)
     }
 
     /// Hour label for timeline ticks: "9" / "21".

@@ -25,9 +25,17 @@ enum AppSettings {
         }
     }
 
+    /// `system` follows the device's 12- or 24-hour setting.
+    enum HourCycle: String, CaseIterable, Identifiable {
+        case system, twelve, twentyFour
+
+        var id: String { rawValue }
+    }
+
     private enum Key {
         static let appearance = "appearance"
         static let accent = "accent"
+        static let hourCycle = "hourCycle"
         static let hidesDayNight = "hidesDayNight"
     }
 
@@ -39,6 +47,11 @@ enum AppSettings {
     static var accent: Accent {
         get { SharedStore.defaults.string(forKey: Key.accent).flatMap(Accent.init(rawValue:)) ?? .orange }
         set { SharedStore.defaults.set(newValue.rawValue, forKey: Key.accent) }
+    }
+
+    static var hourCycle: HourCycle {
+        get { SharedStore.defaults.string(forKey: Key.hourCycle).flatMap(HourCycle.init(rawValue:)) ?? .system }
+        set { SharedStore.defaults.set(newValue.rawValue, forKey: Key.hourCycle) }
     }
 
     /// Sun and moon next to each city. Stored inverted so that a missing value means "shown".

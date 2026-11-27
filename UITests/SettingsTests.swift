@@ -22,6 +22,22 @@ final class SettingsTests: XCTestCase {
         shoot("appearance-system-list")
     }
 
+    /// 24-hour, then 12-hour, without relaunching: every time in the list must follow at once,
+    /// the large clock and the scrubber's one-piece time alike.
+    func testTimeFormatAppliesAtOnce() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demoHourCycle", "system", "-demoScrubMinutes", "195"]
+        app.launch()
+        for (option, name) in [("24-Hour", "time-24"), ("12-Hour", "time-12")] {
+            app.buttons["More"].firstMatch.tap()
+            app.buttons["Settings"].firstMatch.tap()
+            choose(option, for: "Time Format", in: app)
+            app.buttons["Done"].firstMatch.tap()
+            sleep(1)
+            shoot(name)
+        }
+    }
+
     private func choose(_ option: String, for picker: String, in app: XCUIApplication) {
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", picker)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 4), "no \(picker) picker")
