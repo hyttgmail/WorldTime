@@ -3,6 +3,11 @@ import XCTest
 /// The wide layout: on its side an iPhone shows the list beside the overview pane, so the
 /// scrubber does not cover the list.
 final class LayoutTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     override func tearDown() {
         XCUIDevice.shared.orientation = .portrait
         super.tearDown()

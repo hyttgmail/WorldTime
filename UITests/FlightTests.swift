@@ -2,6 +2,11 @@ import XCTest
 
 /// The flight sheet: its landing time can be previewed in the list.
 final class FlightTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     func testPreviewArrival() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-demoHourCycle", "system", "-demoCities", "local,new_york,london,tokyo",

@@ -4,6 +4,11 @@ import XCTest
 /// Needs a network connection; skipped when Apple Maps does not answer. The town is one in China
 /// on purpose: on a network in mainland China Apple Maps finds no place abroad.
 final class PlaceSearchTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     func testAddPlaceFromMapSearch() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-demoHourCycle", "system", "-demoCities", "local,tokyo"]

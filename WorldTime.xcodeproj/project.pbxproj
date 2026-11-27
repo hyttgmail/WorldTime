@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		02B7B7C842A7BC30178C6158 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F56C646E7221E4B141B028F /* AppSettings.swift */; };
+		068B3743C1A12603815E335B /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C943269BEC3B79256011983C /* TestSupport.swift */; };
 		072DA499CCC13C171A733778 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */; };
 		0995711484054924EB4A8D9D /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D9A43FB3BB6DD0FD063AF8A /* AppModel.swift */; };
 		1871CE188FD12942867C7554 /* LiveClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95FD30EFDD42819DDA359F3 /* LiveClock.swift */; };
@@ -148,6 +149,7 @@
 		A70E969AA5EEFC3D6088E01D /* OverviewPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewPane.swift; sourceTree = "<group>"; };
 		A99AE754B1AB9AB227B8134E /* WorldTimeWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WorldTimeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B30F8BC9BD63942B4A3F3AAC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		C943269BEC3B79256011983C /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		CBB46CEB2D33349486BF75B6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		CCA5BA68DF3EC8D6CCE5D57C /* WorldTimeMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WorldTimeMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8B19AB36F5900D00C5B713B /* WorldTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WorldTime.entitlements; sourceTree = "<group>"; };
@@ -255,6 +257,7 @@
 				51BFECDE29D70DCD43F1D6A0 /* PlaceSearchTests.swift */,
 				9E5181754FD16C2D92F5C834 /* ScrubTests.swift */,
 				3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */,
+				C943269BEC3B79256011983C /* TestSupport.swift */,
 				6080D3325B5E673FB77ED0C0 /* WidgetPlacementTests.swift */,
 			);
 			path = UITests;
@@ -562,6 +565,7 @@
 				5EAA043D9511E9F7A9D7113C /* PlaceSearchTests.swift in Sources */,
 				514C71DDED645024EAFCC4BA /* ScrubTests.swift in Sources */,
 				072DA499CCC13C171A733778 /* SettingsTests.swift in Sources */,
+				068B3743C1A12603815E335B /* TestSupport.swift in Sources */,
 				FA657D92C37514C7A36ABDA1 /* WidgetPlacementTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

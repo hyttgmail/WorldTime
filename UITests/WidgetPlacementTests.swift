@@ -3,6 +3,11 @@ import XCTest
 /// Places the widget on the simulator Home Screen through SpringBoard and screenshots it.
 /// Springboard UI differs between iOS versions, so every step logs the hierarchy when it fails.
 final class WidgetPlacementTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     func testAddMediumWidgetToHomeScreen() throws {

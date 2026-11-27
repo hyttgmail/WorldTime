@@ -3,6 +3,11 @@ import XCTest
 /// Changes settings through the interface. Screenshots go to `SHOT_DIR` when the test run sets
 /// it (`TEST_RUNNER_SHOT_DIR=<folder> xcodebuild test …`), otherwise into the test report.
 final class SettingsTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     /// Dark, then back to System, in one session: the sheet and the list behind it must both
     /// return to the system appearance.
     func testAppearanceReturnsToSystem() throws {

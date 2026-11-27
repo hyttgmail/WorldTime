@@ -3,6 +3,11 @@ import XCTest
 /// The Live Activity on the Lock Screen: live time, a preview from its own buttons, and live time
 /// again once the preview has run out. Screenshots go to `SHOT_DIR` when the run sets it.
 final class LockScreenTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     /// With the app in the background the Live Activity sits in the Dynamic Island.
@@ -10,9 +15,6 @@ final class LockScreenTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demoLiveActivity", "YES", "-demoCities", "local,new_york,london,tokyo,sydney",
                                "-demoHourCycle", "system", "-demoAccent", "orange"]
-        // Twice, for the reason given in the test below.
-        app.launch()
-        app.terminate()
         app.launch()
         sleep(3)
         XCUIDevice.shared.press(.home)
@@ -24,11 +26,6 @@ final class LockScreenTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demoLiveActivity", "YES", "-demoCities", "local,new_york,london,tokyo,sydney",
                                "-demoHourCycle", "system", "-demoAccent", "orange", "-demoActivityPreviewSeconds", "20"]
-        // Installing the build ends a Live Activity left by an earlier run, and the system starts
-        // the app in the background to tell it so. Launching then only brings that process, which
-        // has none of these arguments, to the front: launch, end it, and launch again.
-        app.launch()
-        app.terminate()
         app.launch()
         sleep(3)
 

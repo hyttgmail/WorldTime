@@ -2,6 +2,11 @@ import XCTest
 
 /// The in-app preview: step buttons, the shared preview the widgets read, and coming back to it.
 final class ScrubTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        TestLaunch.settle()
+    }
+
     /// Two +3h steps, a −1h step, then leave and return: the preview is still there, because it
     /// was written to the shared defaults (the same value a Home Screen widget shows).
     func testStepButtonsAndReturn() throws {
