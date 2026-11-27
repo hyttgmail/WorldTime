@@ -99,10 +99,17 @@ targets:
           # iOS widget layouts and intents; the Lock Screen families do not exist on macOS.
           - WidgetViews.swift
           - WidgetIntents.swift
+      # App-side models the Mac app shares with the iOS app; their views stay per platform.
+      - App/SettingsStore.swift
+      - App/FlightStore.swift
+      - App/MeetingFinder.swift
+      - App/PlaceSearch.swift
     entitlements:
       path: Mac/WorldTime.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        # Apple Maps search in Add City.
+        com.apple.security.network.client: true
     info:
       path: Mac/Info.plist
       properties:
