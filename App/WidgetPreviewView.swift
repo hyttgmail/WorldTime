@@ -23,6 +23,11 @@ enum WidgetSizes {
         (.accessoryInline, CGSize(width: 257, height: 26), "lock-inline"),
     ]
 
+    /// The extra-large widget, which only iPad offers, on an 11-inch one.
+    static let pad: [(WidgetFamily, CGSize, String)] = [
+        (.systemExtraLarge, CGSize(width: 716, height: 342), "xlarge"),
+    ]
+
     static func compactSize(of family: WidgetFamily) -> CGSize {
         compact.first { $0.0 == family }?.1 ?? CGSize(width: 158, height: 158)
     }

@@ -55,7 +55,8 @@ struct WorldTimeWidgetView: View {
             switch family {
             case .systemSmall: SmallWidgetView(snapshot: snapshot)
             case .systemMedium: GridWidgetView(snapshot: snapshot, isLarge: false)
-            case .systemLarge, .systemExtraLarge: GridWidgetView(snapshot: snapshot, isLarge: true)
+            case .systemLarge: GridWidgetView(snapshot: snapshot, isLarge: true)
+            case .systemExtraLarge: GridWidgetView(snapshot: snapshot, isLarge: true, isWide: true)
             case .accessoryRectangular: RectangularAccessoryView(snapshot: snapshot)
             case .accessoryCircular: CircularAccessoryView(snapshot: snapshot)
             case .accessoryInline: InlineAccessoryView(snapshot: snapshot)
@@ -338,16 +339,18 @@ struct SmallWidgetView: View {
 struct GridWidgetView: View {
     let snapshot: WidgetSnapshot
     let isLarge: Bool
+    /// The extra-large widget of iPad: twice the width of the large one.
+    var isWide = false
     @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         let cities = snapshot.cities
-        // A single city fills the width; otherwise two columns.
-        let columns = cities.count == 1 ? 1 : 2
+        // A single city fills the width; otherwise two columns, or up to four in the wide widget.
+        let columns = cities.count == 1 ? 1 : (isWide ? min(4, cities.count) : 2)
         let rows = stride(from: 0, to: cities.count, by: columns).map {
             Array(cities[$0..<min($0 + columns, cities.count)])
         }
-        let timeSize: CGFloat = cities.count == 1 ? 44 : (isLarge ? 30 : (snapshot.isScrubbing ? 21 : 24))
+        let timeSize: CGFloat = cities.count == 1 ? 44 : (isWide ? 44 : (isLarge ? 30 : (snapshot.isScrubbing ? 21 : 24)))
         VStack(alignment: .leading, spacing: isLarge ? 10 : 6) {
             if snapshot.isScrubbing {
                 PreviewHeader(snapshot: snapshot)
@@ -357,13 +360,16 @@ struct GridWidgetView: View {
                     .foregroundStyle(mode == .fullColor ? Palette.accent : Color.secondary)
                     .widgetAccentable()
             }
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: isLarge ? 18 : (snapshot.isScrubbing ? 3 : 6)) {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: isWide ? 24 : (isLarge ? 18 : (snapshot.isScrubbing ? 3 : 6))) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     GridRow {
                         ForEach(row) { city in
                             cell(city, timeSize: timeSize)
                         }
-                        if row.count < columns { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
+                        // Empty cells keep a short last row on the columns of the rows above.
+                        ForEach(row.count..<columns, id: \.self) { _ in
+                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                        }
                     }
                 }
             }
@@ -375,8 +381,9 @@ struct GridWidgetView: View {
     /// With several cities, tapping one makes it the anchor of the hour strip.
     @ViewBuilder private func cell(_ city: City, timeSize: CGFloat) -> some View {
         let single = snapshot.cities.count == 1
+        // The wide widget has the height for the day and time difference under every city.
         let content = CityCell(city: city, date: snapshot.displayDate, now: snapshot.now, timeSize: timeSize,
-                               showsDetail: single, isAnchor: snapshot.anchor?.id == city.id)
+                               showsDetail: single || isWide, isAnchor: snapshot.anchor?.id == city.id)
         if single {
             content
         } else {

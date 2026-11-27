@@ -68,7 +68,7 @@ struct WorldTimeWidget: Widget {
         .configurationDisplayName("World Time")
         .description("Compare cities at a glance. Tap an hour to preview it.")
         .supportedFamilies([
-            .systemSmall, .systemMedium, .systemLarge,
+            .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge,
             .accessoryRectangular, .accessoryCircular, .accessoryInline,
         ])
         .contentMarginsDisabled()

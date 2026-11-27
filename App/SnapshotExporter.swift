@@ -11,6 +11,7 @@ enum SnapshotExporter {
     static let sizeSets: [(String, [(WidgetFamily, CGSize, String)])] = [
         ("390", WidgetSizes.compact),
         ("440", WidgetSizes.wide),
+        ("pad", WidgetSizes.pad),
     ]
 
     // Long names on purpose, to catch truncation.
