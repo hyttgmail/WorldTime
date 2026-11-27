@@ -357,7 +357,7 @@ struct GridWidgetView: View {
             if snapshot.isScrubbing {
                 PreviewHeader(snapshot: snapshot)
             } else if isLarge {
-                Label("World Time", systemImage: "globe")
+                Label(AppName.title, systemImage: "globe")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(mode == .fullColor ? Palette.accent : Color.secondary)
                     .widgetAccentable()

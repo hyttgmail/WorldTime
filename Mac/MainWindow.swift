@@ -45,7 +45,7 @@ struct MainWindow: View {
         .background {
             HorizontalScroll { steps in model.shift(by: steps * TimelineScale.step) }
         }
-        .navigationTitle("World Time")
+        .navigationTitle(AppName.title)
         .navigationSubtitle(model.notice ?? (model.isPreviewing ? previewSummary(now: now, shown: shown) : ""))
         .toolbar { toolbar(now: now) }
         // Esc cancels the preview.

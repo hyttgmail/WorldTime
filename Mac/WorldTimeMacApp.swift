@@ -13,7 +13,7 @@ struct WorldTimeMacApp: App {
 
     var body: some Scene {
         // One window: the list is a single thing to arrange, not a document.
-        Window("World Time", id: MainWindow.windowID) {
+        Window(AppName.title, id: MainWindow.windowID) {
             MainWindow()
                 .modifier(SharedObjects())
         }
@@ -132,7 +132,7 @@ struct AppCommands: Commands {
         // The way back to the window once it is closed: a single-window scene gets no entry of
         // its own in the Window menu.
         CommandGroup(before: .windowList) {
-            Button("World Time") { AppModel.shared.showMainWindow() }
+            Button(AppName.title) { AppModel.shared.showMainWindow() }
                 .keyboardShortcut("0")
         }
         // There is no help book to open.

@@ -18,7 +18,7 @@ struct ContentView: View {
                 let now = context.date
                 arranged(now: now)
             }
-            .navigationTitle("World Time")
+            .navigationTitle(AppName.title)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
                 ToolbarItem(placement: .topBarTrailing) {

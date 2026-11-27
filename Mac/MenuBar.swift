@@ -29,7 +29,7 @@ struct MenuBarLabel: View {
         let shown = MenuBarSettings.cities(from: cities, count: count)
         if shown.isEmpty {
             Image(systemName: "globe")
-                .accessibilityLabel(Text("World Time"))
+                .accessibilityLabel(Text(verbatim: AppName.title))
         } else {
             // One city has room for its sun or moon; two need every point for text.
             if shown.count == 1, showsDayNight, let city = shown.first {

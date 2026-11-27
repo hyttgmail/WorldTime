@@ -65,7 +65,7 @@ struct WorldTimeWidget: Widget {
         ) { entry in
             WorldTimeWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("World Time")
+        .configurationDisplayName(AppName.title)
         .description("Compare cities at a glance. Tap an hour to preview it.")
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge,

@@ -169,7 +169,7 @@ private struct ClockBanner: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         } else {
-            Label("World Time", systemImage: "globe")
+            Label(AppName.title, systemImage: "globe")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
