@@ -7,6 +7,9 @@ import WidgetKit
 /// State of the Lock Screen Live Activity. Everything its view draws travels in here, so the view
 /// depends on nothing but this value and the clock.
 struct ClockActivityAttributes: ActivityAttributes {
+    /// When it was started: iOS ends it eight hours later, and the app renews it before then.
+    var started: Date
+
     struct ContentState: Codable, Hashable {
         struct Entry: Codable, Hashable, Identifiable {
             let id: String

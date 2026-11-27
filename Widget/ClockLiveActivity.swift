@@ -27,21 +27,25 @@ struct ClockLiveActivity: Widget {
                         .padding(.horizontal, 4)
                 }
             } compactLeading: {
+                // The compact island is also what the Mac shows in its menu bar.
                 if let city = state.cities.first {
                     Text(city.shortName)
-                        .font(.caption2.weight(.semibold))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(state.accentColor)
                         .lineLimit(1)
                 }
             } compactTrailing: {
                 if let city = state.cities.first {
-                    ClockTime(timeZone: city.timeZone, target: target, locale: state.locale)
-                        .font(.caption2.weight(.semibold))
+                    CompactTime(city: city, target: target, locale: state.locale)
+                        .font(.footnote.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(target == nil ? Color.primary : state.accentColor)
                 }
             } minimal: {
-                Image(systemName: "clock")
+                Image(systemName: "globe")
+                    .foregroundStyle(state.accentColor)
             }
+            .keylineTint(state.accentColor)
         }
     }
 }
@@ -76,6 +80,39 @@ private struct ClockTime: View {
         var style = Date.FormatStyle(locale: locale)
         style.timeZone = timeZone
         return style
+    }
+}
+
+/// The first city's time in the compact island. Live text lays itself out about twice as wide as
+/// what it draws (seen in the simulator, and in the Mac's menu bar, 2026-11-26), and the island,
+/// which stays symmetric, grew to nearly the width of the screen. A fixed text of the same form,
+/// hidden, sets the width instead.
+@available(iOS 18.0, *)
+private struct CompactTime: View {
+    let city: ClockActivityAttributes.ContentState.Entry
+    let target: Date?
+    let locale: Locale
+
+    var body: some View {
+        let time = ClockTime(timeZone: city.timeZone, target: target, locale: locale)
+        if target == nil {
+            Text(verbatim: widest)
+                .hidden()
+                .overlay(alignment: .trailing) { time.multilineTextAlignment(.trailing) }
+        } else {
+            time
+        }
+    }
+
+    /// 22:22:22 in this locale's form: a two-digit hour, and in a 12-hour locale the later day
+    /// period. Digits are monospaced here, so any time of that shape is as wide.
+    private var widest: String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = city.timeZone
+        let date = calendar.date(bySettingHour: 22, minute: 22, second: 22, of: .now) ?? .now
+        var style = Date.FormatStyle(locale: locale)
+        style.timeZone = city.timeZone
+        return date.formatted(style.hour().minute().second())
     }
 }
 

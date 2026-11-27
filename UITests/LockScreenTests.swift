@@ -13,8 +13,10 @@ final class LockScreenTests: XCTestCase {
     /// With the app in the background the Live Activity sits in the Dynamic Island.
     func testDynamicIsland() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-demoLiveActivity", "YES", "-demoCities", "local,new_york,london,tokyo,sydney",
-                               "-demoHourCycle", "system", "-demoAccent", "orange"]
+        // As on the user's phone: Chinese, 24-hour, a city with a long name first.
+        app.launchArguments = ["-demoLiveActivity", "YES", "-demoCities", "local,los_angeles,new_york,london,tokyo",
+                               "-demoHourCycle", "twentyFour", "-demoAccent", "orange",
+                               "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
         app.launch()
         sleep(3)
         XCUIDevice.shared.press(.home)

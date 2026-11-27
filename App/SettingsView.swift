@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var liveClock: LiveClock
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -28,6 +29,14 @@ struct SettingsView: View {
                     Toggle("Local Time in Lock Screen Widgets", isOn: $settings.showsLocalOnLockScreen)
                 } footer: {
                     Text("The Lock Screen already shows your local time, so widgets that follow this list leave it out.")
+                }
+                if liveClock.isAvailable {
+                    Section {
+                        Toggle("Live Activities", isOn: Binding(get: { liveClock.isRunning }, set: { liveClock.setRunning($0) }))
+                    } footer: {
+                        // Here rather than in a menu: the eight-hour limit needs saying.
+                        Text("Shows your first cities on the Lock Screen and in the Dynamic Island. iOS ends a Live Activity after 8 hours; opening WorldTime starts the 8 hours again.")
+                    }
                 }
                 Section {
                     // The app's language is a system setting; this row leads there.

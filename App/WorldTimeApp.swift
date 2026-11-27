@@ -38,6 +38,7 @@ struct WorldTimeApp: App {
                         // It may have ended meanwhile, and the local time zone may have changed.
                         liveClock.sync()
                         liveClock.refresh()
+                        liveClock.renewIfOld()
                         #if DEBUG
                         liveClock.startDemoIfRequested()
                         #endif

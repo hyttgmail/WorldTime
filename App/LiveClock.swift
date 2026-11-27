@@ -45,6 +45,24 @@ final class LiveClock: ObservableObject {
         Activity<ClockActivityAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
     }
 
+    /// iOS ends a Live Activity eight hours after it started. Coming back to the app replaces one
+    /// that has run a while with a new one, so the eight hours start again (Settings says so).
+    /// Not on every return: pulling down Control Center also leaves the app and comes back.
+    func renewIfOld(now: Date = .now) {
+        guard let activity = running.first,
+              now.timeIntervalSince(activity.attributes.started) >= Self.renewAfter else { return }
+        replace(keeping: activity.content.state)
+    }
+
+    private static var renewAfter: TimeInterval {
+        #if DEBUG
+        // Test hook: -demoActivityRenewSeconds 5
+        let seconds = UserDefaults.standard.double(forKey: "demoActivityRenewSeconds")
+        if seconds > 0 { return seconds }
+        #endif
+        return 15 * 60
+    }
+
     /// The system ends a Live Activity after eight hours, and the user can remove it: look again.
     func sync() {
         let activities = running
@@ -72,13 +90,22 @@ final class LiveClock: ObservableObject {
 
     private func start() {
         guard isAvailable, running.isEmpty else { return sync() }
+        replace(keeping: nil)
+    }
+
+    /// Starts a new one, then ends the one it replaces, so a refused request leaves that one running.
+    private func replace(keeping old: ClockActivityAttributes.ContentState?) {
         Task {
+            let previous = running
             // Clear one that has ended but is still listed: it would sit beside the new one.
-            for activity in Activity<ClockActivityAttributes>.activities {
+            for activity in Activity<ClockActivityAttributes>.activities where !previous.contains(where: { $0.id == activity.id }) {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
             do {
-                _ = try Activity.request(attributes: ClockActivityAttributes(), content: ClockActivity.content(ClockActivity.state()), pushType: nil)
+                let attributes = ClockActivityAttributes(started: .now)
+                let new = try Activity.request(attributes: attributes, content: ClockActivity.content(ClockActivity.state(keeping: old)), pushType: nil)
+                for activity in previous { await activity.end(nil, dismissalPolicy: .immediate) }
+                Self.log.notice("Live Activity \(previous.isEmpty ? "started" : "renewed", privacy: .public): \(new.id, privacy: .public)")
             } catch {
                 // Not allowed just now (the app is not in front, or the system's limit is reached).
                 Self.log.notice("Live Activity not started: \(String(describing: error), privacy: .public)")

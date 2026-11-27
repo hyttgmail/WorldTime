@@ -11799,7 +11799,7 @@
       }
     },
     "Live Activities" : {
-      "comment" : "Menu switch that puts the cities on the Lock Screen and in the Dynamic Island; the system's own term, as in iOS Settings",
+      "comment" : "Settings switch that puts the cities on the Lock Screen and in the Dynamic Island; the system's own term, as in iOS Settings",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19869,6 +19869,317 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在選單列中顯示"
+          }
+        }
+      }
+    },
+    "Shows your first cities on the Lock Screen and in the Dynamic Island. iOS ends a Live Activity after 8 hours; opening WorldTime starts the 8 hours again." : {
+      "comment" : "Footer under the Live Activities switch in Settings. The system ends a Live Activity after eight hours; the app starts a new one whenever it is opened again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض أولى المدن في قائمتك على شاشة القفل وفي Dynamic Island. ينهي iOS النشاط المباشر بعد 8 ساعات؛ وفتح WorldTime يبدأ الساعات الثماني من جديد."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показва първите градове от списъка на заключения екран и в Dynamic Island. iOS прекратява активността на живо след 8 часа; отварянето на WorldTime започва 8-те часа отначало."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার তালিকার প্রথম শহরগুলি লক স্ক্রিনে এবং Dynamic Island-এ দেখায়। iOS লাইভ অ্যাক্টিভিটি 8 ঘণ্টা পরে বন্ধ করে; WorldTime খুললে 8 ঘণ্টা আবার শুরু হয়।"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra les primeres ciutats de la llista a la pantalla bloquejada i a la Dynamic Island. L’iOS finalitza una activitat en directe al cap de 8 hores; obrir WorldTime torna a començar les 8 hores."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazuje první města ze seznamu na uzamčené obrazovce a v Dynamic Islandu. iOS živou aktivitu ukončí po 8 hodinách; otevřením WorldTime začne 8 hodin znovu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser dine første byer på låseskærmen og i Dynamic Island. iOS afslutter en liveaktivitet efter 8 timer; når du åbner WorldTime, starter de 8 timer forfra."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt deine ersten Städte auf dem Sperrbildschirm und in der Dynamic Island. iOS beendet eine Live-Aktivität nach 8 Stunden; wenn du WorldTime öffnest, beginnen die 8 Stunden von vorn."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εμφανίζει τις πρώτες πόλεις της λίστας στην οθόνη κλειδώματος και στο Dynamic Island. Το iOS τερματίζει μια ζωντανή δραστηριότητα μετά από 8 ώρες· όταν ανοίγετε το WorldTime, οι 8 ώρες ξεκινούν από την αρχή."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tus primeras ciudades en la pantalla de bloqueo y en la Dynamic Island. iOS finaliza una actividad en tiempo real a las 8 horas; al abrir WorldTime, las 8 horas vuelven a empezar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tus primeras ciudades en la pantalla bloqueada y en la Dynamic Island. iOS finaliza una actividad en tiempo real después de 8 horas; al abrir WorldTime, las 8 horas vuelven a empezar."
+          }
+        },
+        "es-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tus primeras ciudades en la pantalla bloqueada y en la Dynamic Island. iOS finaliza una actividad en tiempo real después de 8 horas; al abrir WorldTime, las 8 horas vuelven a empezar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näyttää listasi ensimmäiset kaupungit lukitulla näytöllä ja Dynamic Islandissa. iOS lopettaa live-toiminnon 8 tunnin kuluttua; WorldTimen avaaminen aloittaa 8 tuntia alusta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche vos premières villes sur l’écran verrouillé et dans la Dynamic Island. iOS met fin à une activité en direct au bout de 8 heures ; ouvrir WorldTime relance les 8 heures."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche vos premières villes sur l’écran verrouillé et dans la Dynamic Island. iOS met fin à une activité en direct au bout de 8 heures; ouvrir WorldTime relance les 8 heures."
+          }
+        },
+        "gu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "તમારી સૂચિના પ્રથમ શહેરો લૉક સ્ક્રીન અને Dynamic Islandમાં બતાવે છે. iOS લાઇવ પ્રવૃત્તિને 8 કલાક પછી સમાપ્ત કરે છે; WorldTime ખોલવાથી 8 કલાક ફરી શરૂ થાય છે."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מציג את הערים הראשונות ברשימה במסך הנעילה וב‑Dynamic Island. iOS מסיים פעילות בזמן אמת אחרי 8 שעות; פתיחת WorldTime מתחילה את 8 השעות מחדש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी सूची के पहले शहर लॉक स्क्रीन और Dynamic Island में दिखाता है। iOS लाइव ऐक्टिविटी को 8 घंटे बाद बंद कर देता है; WorldTime खोलने पर 8 घंटे फिर से शुरू होते हैं।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prikazuje prve gradove s popisa na zaključanom zaslonu i u Dynamic Islandu. iOS završava aktivnost uživo nakon 8 sati; otvaranjem aplikacije WorldTime 8 sati počinje ispočetka."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megjeleníti a lista első városait a zárolási képernyőn és a Dynamic Islandben. Az iOS 8 óra után befejezi az élő tevékenységet; a WorldTime megnyitásakor a 8 óra újraindul."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menampilkan kota pertama di daftar Anda di Layar Terkunci dan di Dynamic Island. iOS mengakhiri Aktivitas Langsung setelah 8 jam; membuka WorldTime memulai ulang 8 jam tersebut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le prime città della lista nella schermata di blocco e nella Dynamic Island. iOS termina un’attività in tempo reale dopo 8 ore; aprendo WorldTime le 8 ore ripartono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストの最初の都市をロック画面とDynamic Islandに表示します。iOSはライブアクティビティを8時間で終了しますが、WorldTimeを開くと8時間がリセットされます。"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тізімдегі алғашқы қалаларды құлыптау экранында және Dynamic Island ішінде көрсетеді. iOS тікелей әрекетті 8 сағаттан кейін аяқтайды; WorldTime ашылғанда 8 сағат қайта басталады."
+          }
+        },
+        "kn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ನಿಮ್ಮ ಪಟ್ಟಿಯ ಮೊದಲ ನಗರಗಳನ್ನು ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಮತ್ತು Dynamic Islandನಲ್ಲಿ ತೋರಿಸುತ್ತದೆ. iOS ಲೈವ್ ಚಟುವಟಿಕೆಯನ್ನು 8 ಗಂಟೆಗಳ ನಂತರ ಕೊನೆಗೊಳಿಸುತ್ತದೆ; WorldTime ತೆರೆದರೆ 8 ಗಂಟೆಗಳು ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತವೆ."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록의 처음 도시들을 잠금 화면과 Dynamic Island에 표시합니다. iOS는 실시간 현황을 8시간 후에 종료하며, WorldTime을 열면 8시간이 다시 시작됩니다."
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodo pirmuosius sąrašo miestus užrakintame ekrane ir „Dynamic Island“. „iOS“ tiesioginę veiklą baigia po 8 valandų; atidarius „WorldTime“, 8 valandos prasideda iš naujo."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ ലിസ്റ്റിലെ ആദ്യ നഗരങ്ങൾ ലോക്ക് സ്ക്രീനിലും Dynamic Island-ലും കാണിക്കുന്നു. iOS ലൈവ് ആക്റ്റിവിറ്റി 8 മണിക്കൂറിന് ശേഷം അവസാനിപ്പിക്കും; WorldTime തുറന്നാൽ 8 മണിക്കൂർ വീണ്ടും ആരംഭിക്കും."
+          }
+        },
+        "mr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमच्या सूचीतील पहिली शहरे लॉक स्क्रीनवर आणि Dynamic Island मध्ये दाखवते. iOS लाइव्ह ॲक्टिव्हिटी 8 तासांनंतर बंद करते; WorldTime उघडल्यावर 8 तास पुन्हा सुरू होतात."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menunjukkan bandar pertama dalam senarai anda pada Skrin Kunci dan dalam Dynamic Island. iOS menamatkan Aktiviti Langsung selepas 8 jam; membuka WorldTime memulakan semula 8 jam itu."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser de første byene dine på låst skjerm og i Dynamic Island. iOS avslutter en liveaktivitet etter 8 timer; når du åpner WorldTime, starter de 8 timene på nytt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont je eerste steden op het toegangsscherm en in het Dynamic Island. iOS beëindigt een live activiteit na 8 uur; als je WorldTime opent, beginnen de 8 uur opnieuw."
+          }
+        },
+        "or" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ଆପଣଙ୍କ ତାଲିକାର ପ୍ରଥମ ସହରଗୁଡ଼ିକୁ ଲକ୍ ସ୍କ୍ରୀନ୍ ଏବଂ Dynamic Islandରେ ଦେଖାଏ। iOS ଲାଇଭ୍ କାର୍ଯ୍ୟକଳାପକୁ 8 ଘଣ୍ଟା ପରେ ବନ୍ଦ କରେ; WorldTime ଖୋଲିଲେ 8 ଘଣ୍ଟା ପୁଣି ଆରମ୍ଭ ହୁଏ।"
+          }
+        },
+        "pa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ਤੁਹਾਡੀ ਸੂਚੀ ਦੇ ਪਹਿਲੇ ਸ਼ਹਿਰ ਲੌਕ ਸਕਰੀਨ ਅਤੇ Dynamic Island ਵਿੱਚ ਦਿਖਾਉਂਦਾ ਹੈ। iOS ਲਾਈਵ ਗਤੀਵਿਧੀ ਨੂੰ 8 ਘੰਟਿਆਂ ਬਾਅਦ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ; WorldTime ਖੋਲ੍ਹਣ ਨਾਲ 8 ਘੰਟੇ ਮੁੜ ਸ਼ੁਰੂ ਹੁੰਦੇ ਹਨ।"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje pierwsze miasta z listy na ekranie blokady i w Dynamic Island. iOS kończy aktywność na żywo po 8 godzinach; otwarcie WorldTime rozpoczyna 8 godzin od nowa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra suas primeiras cidades na Tela Bloqueada e na Dynamic Island. O iOS encerra uma Atividade ao Vivo após 8 horas; abrir o WorldTime reinicia as 8 horas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra as primeiras cidades no ecrã bloqueado e na Dynamic Island. O iOS termina uma atividade em direto ao fim de 8 horas; abrir o WorldTime reinicia as 8 horas."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afișează primele orașe din listă pe ecranul de blocare și în Dynamic Island. iOS încheie o activitate live după 8 ore; deschiderea WorldTime reîncepe cele 8 ore."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает первые города из списка на экране блокировки и в Dynamic Island. iOS завершает живую активность через 8 часов; при открытии WorldTime 8 часов начинаются заново."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazuje prvé mestá zo zoznamu na zamknutej obrazovke a v Dynamic Islande. iOS živú aktivitu ukončí po 8 hodinách; otvorením WorldTime sa 8 hodín začne odznova."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prikaže prva mesta s seznama na zaklenjenem zaslonu in v Dynamic Islandu. iOS konča dejavnost v živo po 8 urah; ko odprete WorldTime, se 8 ur začne znova."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar dina första städer på låsskärmen och i Dynamic Island. iOS avslutar en liveaktivitet efter 8 timmar; när du öppnar WorldTime börjar de 8 timmarna om."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் பட்டியலின் முதல் நகரங்களைப் பூட்டுத் திரையிலும் Dynamic Island-இலும் காட்டுகிறது. iOS நேரலைச் செயல்பாட்டை 8 மணிநேரத்திற்குப் பிறகு முடிக்கும்; WorldTime-ஐத் திறந்தால் 8 மணிநேரம் மீண்டும் தொடங்கும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "మీ జాబితాలోని మొదటి నగరాలను లాక్ స్క్రీన్‌లో మరియు Dynamic Islandలో చూపుతుంది. iOS లైవ్ యాక్టివిటీని 8 గంటల తర్వాత ముగిస్తుంది; WorldTime తెరిస్తే 8 గంటలు మళ్లీ మొదలవుతాయి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แสดงเมืองแรกๆ ในรายการของคุณบนหน้าจอล็อคและใน Dynamic Island โดย iOS จะสิ้นสุดกิจกรรมสดหลังจาก 8 ชั่วโมง การเปิด WorldTime จะเริ่มนับ 8 ชั่วโมงใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listenizdeki ilk şehirleri kilitli ekranda ve Dynamic Island’da gösterir. iOS canlı etkinliği 8 saat sonra sonlandırır; WorldTime’ı açmak 8 saati yeniden başlatır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує перші міста зі списку на замкненому екрані та в Dynamic Island. iOS завершує активність наживо через 8 годин; відкриття WorldTime починає 8 годин заново."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کی فہرست کے پہلے شہر لاک اسکرین اور Dynamic Island میں دکھاتا ہے۔ iOS لائیو سرگرمی کو 8 گھنٹے بعد ختم کر دیتا ہے؛ WorldTime کھولنے سے 8 گھنٹے دوبارہ شروع ہو جاتے ہیں۔"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiển thị các thành phố đầu tiên trong danh sách trên Màn hình khóa và trong Dynamic Island. iOS kết thúc hoạt động trực tiếp sau 8 giờ; mở WorldTime sẽ bắt đầu lại 8 giờ."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在鎖定畫面和動態島顯示列表最前面的幾個城市。iOS 會在 8 小時後結束即時動態；每次開啟 WorldTime 都會重新計時。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在锁屏和灵动岛显示列表最前面的几个城市。iOS 会在 8 小时后结束实时活动；每次打开 WorldTime 都会重新计时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在鎖定畫面和動態島顯示列表最前面的幾個城市。iOS 會在 8 小時後結束即時動態；每次打開 WorldTime 都會重新計時。"
           }
         }
       }
