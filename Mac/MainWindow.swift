@@ -308,7 +308,7 @@ struct CityRow: View {
                 // The strip has its own background: its labels keep their colors on a selected row.
                 .environment(\.backgroundProminence, .standard)
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 5)
         .accessibilityElement(children: .combine)
     }
 

@@ -93,7 +93,8 @@ struct TimelineStrip: View {
     @Environment(\.layoutDirection) private var direction
     @Environment(\.colorScheme) private var colorScheme
 
-    static let height: CGFloat = 34
+    /// About as tall as the two lines of name beside it: a Mac window has the room.
+    static let height: CGFloat = 46
     /// The bar is inset so the playhead can stand a little taller than it.
     private static let barInset: CGFloat = 4
 
@@ -119,7 +120,7 @@ struct TimelineStrip: View {
 
         // Hours: night, day (the rule of the sun and moon symbols) and working hours.
         var cells = context
-        cells.clip(to: Path(roundedRect: bar, cornerRadius: 7, style: .continuous))
+        cells.clip(to: Path(roundedRect: bar, cornerRadius: 9, style: .continuous))
         cells.fill(Path(bar), with: .color(Color(nsColor: .controlBackgroundColor)))
         var hours: [Date] = []
         var hour = TimeMath.topOfHour(start, in: timeZone)
@@ -139,7 +140,7 @@ struct TimelineStrip: View {
 
         // Hour labels sit on their tick; fewer of them as the strip narrows.
         let hourWidth = size.width / 24
-        let stride = hourWidth >= 26 ? 1 : (hourWidth >= 14 ? 2 : (hourWidth >= 9 ? 3 : 6))
+        let stride = hourWidth >= 28 ? 1 : (hourWidth >= 16 ? 2 : (hourWidth >= 10 ? 3 : 6))
         for tick in hours where tick > start {
             let localHour = TimeMath.hour(tick, timeZone)
             let position = x(tick)
@@ -150,10 +151,10 @@ struct TimelineStrip: View {
             }
             guard localHour % stride == 0, position > 10, position < size.width - 10 else { continue }
             // A label under the now line, the playhead or the hover readout would be struck through.
-            guard abs(position - nowX) > 9, head.map({ abs(position - $0) > 9 }) ?? true,
-                  hoverX.map({ abs(position - $0) > 30 }) ?? true else { continue }
+            guard abs(position - nowX) > 10, head.map({ abs(position - $0) > 10 }) ?? true,
+                  hoverX.map({ abs(position - $0) > 34 }) ?? true else { continue }
             let label = Text(TimeMath.hourTick(tick, timeZone))
-                .font(.system(size: 10, weight: localHour == 0 ? .bold : .medium))
+                .font(.system(size: 12, weight: localHour == 0 ? .bold : .medium))
                 .monospacedDigit()
                 .foregroundStyle(localHour == 0 ? Color.primary : Color.secondary)
             // Next to the midnight line rather than on it.
@@ -178,12 +179,12 @@ struct TimelineStrip: View {
             context.fill(Path(line), with: .color(.primary.opacity(0.6)))
             let text = context.resolve(
                 Text(TimeMath.shortTime(hoverMoment, timeZone))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Color.primary)
             )
             let textSize = text.measure(in: size)
-            let pill = CGSize(width: textSize.width + 10, height: textSize.height + 2)
+            let pill = CGSize(width: textSize.width + 12, height: textSize.height + 4)
             let midX = min(max(hoverX, pill.width / 2), size.width - pill.width / 2)
             let rect = CGRect(x: midX - pill.width / 2, y: bar.midY - pill.height / 2, width: pill.width, height: pill.height)
             context.fill(Path(roundedRect: rect, cornerRadius: pill.height / 2), with: .color(Color(nsColor: .windowBackgroundColor)))

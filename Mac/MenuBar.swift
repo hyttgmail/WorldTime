@@ -40,8 +40,8 @@ struct MenuBarLabel: View {
     }
 }
 
-/// The panel under the item: every city at the previewed moment, a timeline to preview another
-/// one without opening the window, and the way into the window. The preview is the window's own.
+/// The panel under the item: every city at live time, like the item itself, and the way into the
+/// window. Previewing another moment is the window's job.
 struct MenuBarPanel: View {
     @EnvironmentObject private var store: CityStore
     @EnvironmentObject private var clock: MinuteClock
@@ -55,7 +55,6 @@ struct MenuBarPanel: View {
 
     var body: some View {
         let now = clock.now
-        let shown = model.target ?? now
         VStack(spacing: 0) {
             if store.cities.isEmpty {
                 Text("Add the cities you want to compare.")
@@ -65,7 +64,7 @@ struct MenuBarPanel: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(store.cities) { city in
-                            row(city, shown: shown, now: now)
+                            row(city, now: now)
                         }
                     }
                     .padding(5)
@@ -73,25 +72,20 @@ struct MenuBarPanel: View {
                 // As tall as the list, up to about eight cities.
                 .frame(maxHeight: 400)
                 .fixedSize(horizontal: false, vertical: true)
-                Divider()
-                scrubber(now: now)
             }
             Divider()
             footer
         }
         .frame(width: Self.width)
-        .background {
-            HorizontalScroll { steps in model.shift(by: steps * TimelineScale.step) }
-        }
         .tint(settings.accent.color)
     }
 
-    private func row(_ city: City, shown: Date, now: Date) -> some View {
+    private func row(_ city: City, now: Date) -> some View {
         let tz = city.timeZone
         return Button { show(city) } label: {
             HStack(spacing: 8) {
                 if settings.showsDayNight {
-                    let day = TimeMath.isDaytime(shown, tz)
+                    let day = TimeMath.isDaytime(now, tz)
                     Image(systemName: day ? "sun.max.fill" : "moon.fill")
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(day ? Color.orange : Color.indigo)
@@ -109,17 +103,16 @@ struct MenuBarPanel: View {
                                 .accessibilityHidden(true)
                         }
                     }
-                    Text(city.contextLine(at: shown, now: now, shortZone: true))
+                    Text(city.contextLine(at: now, now: now, shortZone: true))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(TimeMath.shortTime(shown, tz))
+                Text(TimeMath.shortTime(now, tz))
                     .font(.title3)
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .foregroundStyle(model.isPreviewing ? settings.accent.color : .primary)
                     .lineLimit(1)
             }
             .padding(.horizontal, 8)
@@ -134,47 +127,10 @@ struct MenuBarPanel: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// One timeline, on the anchor city's clock (Local Time without one), under the shared scale.
-    private func scrubber(now: Date) -> some View {
-        let reference = store.anchor ?? CityCatalog.local
-        let offset = model.offsetMinutes(at: now)
-        return VStack(spacing: 2) {
-            TimelineScaleHeader(now: now)
-            TimelineStrip(now: now, timeZone: reference.timeZone, target: model.target, shift: model.shift(at: now))
-            HStack {
-                Text(reference.name)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Spacer()
-                ControlGroup {
-                    Button { withAnimation(.snappy) { model.shift(by: -60) } } label: {
-                        Label("Earlier", systemImage: "chevron.backward")
-                    }
-                    .help(Text("Earlier"))
-                    .disabled(offset <= -WindowModel.reachMinutes)
-                    Button("Now") { withAnimation(.snappy) { model.reset() } }
-                        .disabled(!model.isPreviewing)
-                        .help(Text("Back to Now"))
-                    Button { withAnimation(.snappy) { model.shift(by: 60) } } label: {
-                        Label("Later", systemImage: "chevron.forward")
-                    }
-                    .help(Text("Later"))
-                    .disabled(offset >= WindowModel.reachMinutes)
-                }
-                .controlSize(.small)
-                .fixedSize()
-            }
-            .padding(.top, 4)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-    }
-
     private var footer: some View {
         HStack(spacing: 2) {
             Button {
-                model.copyTimes(of: store.cities)
+                model.copyTimes(of: store.cities, at: clock.now)
                 copied = true
                 Task {
                     try? await Task.sleep(for: .seconds(1.5))

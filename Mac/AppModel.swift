@@ -133,11 +133,12 @@ final class WindowModel: ObservableObject {
         announce(String(localized: "Best overlap of working hours"))
     }
 
-    /// Puts the times of `cities` at the previewed moment on the pasteboard, one city a line.
-    func copyTimes(of cities: [City]) {
+    /// Puts the times of `cities` on the pasteboard, one city a line: at `date`, or at the
+    /// previewed moment when none is given.
+    func copyTimes(of cities: [City], at date: Date? = nil) {
         guard !cities.isEmpty else { return }
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(Self.timesText(cities, at: target ?? clock.now), forType: .string)
+        NSPasteboard.general.setString(Self.timesText(cities, at: date ?? target ?? clock.now), forType: .string)
     }
 
     /// "Tokyo  Thu, Nov 27  14:00"; Local Time goes by its zone's name, which means something to
