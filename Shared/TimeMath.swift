@@ -12,16 +12,6 @@ enum TimeMath {
         Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60)
     }
 
-    /// Hour field of a date template: "j" is the locale's own choice, which the Time Format
-    /// setting can override with an explicit 12- or 24-hour field.
-    private static var hourField: String {
-        switch AppSettings.hourCycle {
-        case .system: return "j"
-        case .twelve: return "h"
-        case .twentyFour: return "H"
-        }
-    }
-
     /// Where a whole-hour step takes a preview: `hours` from `base` (from the current hour when
     /// nothing is previewed), held within `range` of now. Nil, live time, on reaching the current
     /// hour. Anywhere in that hour counts: a preview set in the app need not sit on the hour, and
@@ -33,17 +23,50 @@ enum TimeMath {
         return next >= live && next < live.addingTimeInterval(3600) ? nil : next
     }
 
+    /// Hour field of a date template: "j" is the locale's own choice, which the Time Format
+    /// setting can override with an explicit 12- or 24-hour field.
+    private static var hourField: String {
+        switch AppSettings.hourCycle {
+        case .system: return "j"
+        case .twelve: return "h"
+        case .twentyFour: return "H"
+        }
+    }
+
+    /// The locale times are formatted in. With the setting on System it is the user's own, device
+    /// switches included. A 12- or 24-hour choice needs a locale that spells the hour cycle out:
+    /// a formatter on the user's own locale applies the device's 24-Hour Time switch on top of
+    /// any pattern, an explicit "h" included, and the choice would do nothing on such a device.
+    private static var formatLocale: Locale {
+        switch AppSettings.hourCycle {
+        case .system: return .current
+        case .twelve: return locale(hourCycle: .oneToTwelve)
+        case .twentyFour: return locale(hourCycle: .zeroToTwentyThree)
+        }
+    }
+
+    private static func locale(hourCycle: Locale.HourCycle) -> Locale {
+        var components = Locale.Components(locale: .current)
+        components.hourCycle = hourCycle
+        return Locale(components: components)
+    }
+
     /// The locale's hour pattern without its quoted literals: "h a", "HH" (German "HH 'Uhr'"),
     /// "B h" (Hindi, Urdu and Chinese in Taiwan name the part of the day instead of AM/PM).
     private static var hourPattern: String {
-        (DateFormatter.dateFormat(fromTemplate: hourField, options: 0, locale: .current) ?? "")
+        (DateFormatter.dateFormat(fromTemplate: hourField, options: 0, locale: formatLocale) ?? "")
             .replacingOccurrences(of: "'[^']*'", with: "", options: .regularExpression)
     }
 
     /// Whether times are shown on a 12-hour clock: the Time Format setting, or the user's locale.
     static var uses12Hour: Bool {
-        let pattern = hourPattern
-        return pattern.contains("h") || pattern.contains("K")
+        switch AppSettings.hourCycle {
+        case .twelve: return true
+        case .twentyFour: return false
+        case .system:
+            let pattern = hourPattern
+            return pattern.contains("h") || pattern.contains("K")
+        }
     }
 
     private static let cacheLock = NSLock()
@@ -56,7 +79,7 @@ enum TimeMath {
         defer { cacheLock.unlock() }
         if let f = cache[key] { return f }
         let f = DateFormatter()
-        f.locale = .current
+        f.locale = formatLocale
         f.timeZone = tz
         if template { f.setLocalizedDateFormatFromTemplate(format) } else { f.dateFormat = format }
         cache[key] = f
@@ -95,18 +118,10 @@ enum TimeMath {
         formatter("EEEMMMd", tz, template: true).string(from: date)
     }
 
-    /// The user's locale with the Time Format setting applied, for system controls that format
-    /// times themselves (a date picker).
+    /// The user's locale with the hour cycle in force spelled out, for whatever formats times by
+    /// itself: a date picker, the Live Activity's self-updating text.
     static var settingLocale: Locale {
-        let cycle: Locale.HourCycle
-        switch AppSettings.hourCycle {
-        case .system: return .current
-        case .twelve: cycle = .oneToTwelve
-        case .twentyFour: cycle = .zeroToTwentyThree
-        }
-        var components = Locale.Components(locale: .current)
-        components.hourCycle = cycle
-        return Locale(components: components)
+        locale(hourCycle: uses12Hour ? .oneToTwelve : .zeroToTwentyThree)
     }
 
     /// Hour label for timeline ticks: "9" / "21".
