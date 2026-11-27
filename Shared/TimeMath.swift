@@ -79,6 +79,25 @@ enum TimeMath {
         formatter(hourField + "mm", tz, template: true).string(from: date)
     }
 
+    /// "Fri, Nov 27" in the locale's order and words.
+    static func shortDate(_ date: Date, _ tz: TimeZone) -> String {
+        formatter("EEEMMMd", tz, template: true).string(from: date)
+    }
+
+    /// The user's locale with the Time Format setting applied, for system controls that format
+    /// times themselves (a date picker).
+    static var settingLocale: Locale {
+        let cycle: Locale.HourCycle
+        switch AppSettings.hourCycle {
+        case .system: return .current
+        case .twelve: cycle = .oneToTwelve
+        case .twentyFour: cycle = .zeroToTwentyThree
+        }
+        var components = Locale.Components(locale: .current)
+        components.hourCycle = cycle
+        return Locale(components: components)
+    }
+
     /// Hour label for timeline ticks: "9" / "21".
     static func hourTick(_ date: Date, _ tz: TimeZone = .current) -> String {
         formatter(uses12Hour ? "h" : "H", tz, template: false).string(from: date)

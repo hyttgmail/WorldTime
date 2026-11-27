@@ -4,6 +4,8 @@ struct ContentView: View {
     @EnvironmentObject private var store: CityStore
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var scrub: ScrubModel
+    @EnvironmentObject private var flight: FlightStore
+    @State private var showingFlight = ContentView.initialShowFlight
     @State private var showingPicker = ContentView.initialShowPicker
     @State private var showingSettings = ContentView.initialShowSettings
     @State private var showingWidgetPreview = ContentView.initialShowWidgetPreview
@@ -21,6 +23,7 @@ struct ContentView: View {
                     Menu {
                         Button { previewBestMeetingTime() } label: { Label("Best Meeting Time", systemImage: "calendar.badge.clock") }
                             .disabled(store.cities.count < 2)
+                        Button { showingFlight = true } label: { Label("Flight", systemImage: "airplane") }
                         Button { showingWidgetPreview = true } label: { Label("Widget Preview", systemImage: "rectangle.3.group") }
                         Divider()
                         Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
@@ -51,6 +54,9 @@ struct ContentView: View {
             .sheet(isPresented: $showingWidgetPreview) {
                 WidgetPreviewView()
             }
+            .sheet(isPresented: $showingFlight) {
+                FlightView()
+            }
         }
     }
 
@@ -79,7 +85,12 @@ struct ContentView: View {
 
     private func cityList(now: Date) -> some View {
         let target = scrub.target(at: now)
+        let route = flight.shownRoute(in: store.cities, now: now)
         return List {
+            if let route {
+                Button { showingFlight = true } label: { FlightRow(route: route) }
+                    .buttonStyle(.plain)
+            }
             ForEach(store.cities) { city in
                 CityRow(city: city, date: target ?? now, now: now, isPreviewing: target != nil)
             }
@@ -123,6 +134,14 @@ struct ContentView: View {
         #endif
     }
 
+    private static var initialShowFlight: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "demoShowFlight")
+        #else
+        return false
+        #endif
+    }
+
     private static var initialShowWidgetPreview: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "demoShowWidgetPreview")
@@ -149,6 +168,7 @@ struct CityRow: View {
     /// Observed so that a change in Settings redraws the row at once, not at the next minute.
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var store: CityStore
+    @EnvironmentObject private var flight: FlightStore
     @Environment(\.editMode) private var editMode
 
     /// Tapping a row makes its city the anchor: the clock the scrubber's summary is read on.
@@ -189,6 +209,19 @@ struct CityRow: View {
                             .fill(settings.accent.color)
                             .frame(width: 7, height: 7)
                             .accessibilityHidden(true)
+                    }
+                    if let route = flight.shownRoute(in: store.cities, now: now) {
+                        if route.from.id == city.id {
+                            Image(systemName: "airplane.departure")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel(Text("Departure"))
+                        } else if route.to.id == city.id {
+                            Image(systemName: "airplane.arrival")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel(Text("Arrival"))
+                        }
                     }
                 }
             }

@@ -5,6 +5,7 @@ struct WorldTimeApp: App {
     @StateObject private var store = CityStore()
     @StateObject private var settings = SettingsStore()
     @StateObject private var scrub = ScrubModel()
+    @StateObject private var flight = FlightStore()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -13,6 +14,7 @@ struct WorldTimeApp: App {
                 .environmentObject(store)
                 .environmentObject(settings)
                 .environmentObject(scrub)
+                .environmentObject(flight)
                 .tint(settings.accent.color)
                 // Not `preferredColorScheme`: going back to nil leaves an open sheet in the old scheme.
                 .onChange(of: settings.appearance, initial: true) { _, appearance in
