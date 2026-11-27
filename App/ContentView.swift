@@ -6,6 +6,7 @@ struct ContentView: View {
     @EnvironmentObject private var scrub: ScrubModel
     @State private var showingPicker = ContentView.initialShowPicker
     @State private var showingSettings = ContentView.initialShowSettings
+    @State private var showingWidgetPreview = ContentView.initialShowWidgetPreview
 
     var body: some View {
         NavigationStack {
@@ -20,6 +21,7 @@ struct ContentView: View {
                     Menu {
                         Button { previewBestMeetingTime() } label: { Label("Best Meeting Time", systemImage: "calendar.badge.clock") }
                             .disabled(store.cities.count < 2)
+                        Button { showingWidgetPreview = true } label: { Label("Widget Preview", systemImage: "rectangle.3.group") }
                         Divider()
                         Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
                     } label: {
@@ -45,6 +47,9 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
+            }
+            .sheet(isPresented: $showingWidgetPreview) {
+                WidgetPreviewView()
             }
         }
     }
@@ -113,6 +118,14 @@ struct ContentView: View {
     private static var initialShowPicker: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "demoShowPicker")
+        #else
+        return false
+        #endif
+    }
+
+    private static var initialShowWidgetPreview: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "demoShowWidgetPreview")
         #else
         return false
         #endif

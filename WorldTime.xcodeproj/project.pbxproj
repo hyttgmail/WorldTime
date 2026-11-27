@@ -34,6 +34,7 @@
 		839F581FA7134B8DC5A1B80A /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */; };
 		86AF453142BDD840629AB3EC /* Cities.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3F6150DA61E956D1C732101B /* Cities.xcstrings */; };
 		88F3124A8E979A529733C1C8 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */; };
+		8B830E1D776D167A0121236D /* WidgetPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33EEEFC1C2F919E4D4D69F2B /* WidgetPreviewView.swift */; };
 		8CF0CD5CFA577F947F6F7E03 /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */; };
 		8E607928212AF14809798368 /* WorldTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAA2E574D60A312162AAFD14 /* WorldTimeApp.swift */; };
 		92DA3B9EE90E8AA279EACBCC /* MeetingFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378DD0119016D8720085CBDD /* MeetingFinder.swift */; };
@@ -107,6 +108,7 @@
 		2F56C646E7221E4B141B028F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		318E2C98072CAA48E3DB8814 /* PlaceSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearch.swift; sourceTree = "<group>"; };
 		336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMath.swift; sourceTree = "<group>"; };
+		33EEEFC1C2F919E4D4D69F2B /* WidgetPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPreviewView.swift; sourceTree = "<group>"; };
 		378DD0119016D8720085CBDD /* MeetingFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingFinder.swift; sourceTree = "<group>"; };
 		3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		3C004601AABE083CCDD8EA4C /* MainWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindow.swift; sourceTree = "<group>"; };
@@ -180,6 +182,7 @@
 				28B601E03BE533957F033AA6 /* SettingsStore.swift */,
 				CBB46CEB2D33349486BF75B6 /* SettingsView.swift */,
 				6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */,
+				33EEEFC1C2F919E4D4D69F2B /* WidgetPreviewView.swift */,
 				A3137002DA51E9583BD0638B /* WorldTime.entitlements */,
 				DAA2E574D60A312162AAFD14 /* WorldTimeApp.swift */,
 			);
@@ -483,6 +486,7 @@
 				3F1255B91C44B8DE3DC3CA98 /* SnapshotExporter.swift in Sources */,
 				61567A414F141B273D0E581C /* TimeMath.swift in Sources */,
 				8CF0CD5CFA577F947F6F7E03 /* WidgetIntents.swift in Sources */,
+				8B830E1D776D167A0121236D /* WidgetPreviewView.swift in Sources */,
 				66B1FC9D030A05BF092B2626 /* WidgetViews.swift in Sources */,
 				8E607928212AF14809798368 /* WorldTimeApp.swift in Sources */,
 			);
