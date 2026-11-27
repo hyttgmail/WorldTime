@@ -62,15 +62,8 @@ final class WidgetPlacementTests: XCTestCase {
         print("WIDGET_TREE_BEGIN")
         print(springboard.debugDescription)
         print("WIDGET_TREE_END")
-        // SpringBoard exposes a placed widget as an Icon with value "Widget"/"小组件"; its
-        // buttons are not in the tree, so tap by offsets inside the widget's frame.
-        let widget = springboard.icons.matching(NSPredicate(format: "label == 'WorldTime' AND (value == '小组件' OR value == 'Widget')")).firstMatch
-        guard widget.waitForExistence(timeout: 3) else { return dump("widget element not found") }
-        let screenWidth = springboard.frame.width
-        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= screenWidth) {
-            springboard.swipeLeft()
-            sleep(1)
-        }
+        // The widget's buttons are not in SpringBoard's tree, so tap by offsets inside its frame.
+        guard let widget = showWidgetPage() else { return dump("widget element not found") }
         let f = widget.frame
         print("WIDGET_FRAME: \(f)")
         let topLeft = widget.coordinate(withNormalizedOffset: .zero)
@@ -175,15 +168,25 @@ final class WidgetPlacementTests: XCTestCase {
         }
     }
 
+    /// The placed widget, with its Home Screen page showing. SpringBoard exposes a placed widget
+    /// as an Icon with value "Widget"/"小组件", and only on the page in view. Which page that is
+    /// depends on what ran before (after a lock it is the first one), so when the widget is not
+    /// in view go to the first page and look through the pages from there.
     @discardableResult
     private func showWidgetPage() -> XCUIElement? {
         let widget = springboard.icons.matching(NSPredicate(format: "label == 'WorldTime' AND (value == '小组件' OR value == 'Widget')")).firstMatch
-        guard widget.waitForExistence(timeout: 3) else { return nil }
-        for _ in 0..<3 where !(widget.frame.minX >= 0 && widget.frame.maxX <= springboard.frame.width) {
+        func inView() -> Bool {
+            widget.waitForExistence(timeout: 2) && widget.frame.minX >= 0 && widget.frame.maxX <= springboard.frame.width
+        }
+        if inView() { return widget }
+        XCUIDevice.shared.press(.home)   // on the Home Screen this goes to its first page
+        sleep(1)
+        for _ in 0..<5 {
+            if inView() { return widget }
             springboard.swipeLeft()
             sleep(1)
         }
-        return widget
+        return nil
     }
 
     /// Buttons and other elements matching any of the given labels (English or Chinese SpringBoard).
