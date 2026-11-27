@@ -90,12 +90,14 @@ struct EmptyWidgetView: View {
 struct DayNightSymbol: View {
     let date: Date
     let tz: TimeZone
+    /// At full strength rather than dimmed, where there is no colour to carry it (Lock Screen).
+    var prominent = false
     @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         let day = TimeMath.isDaytime(date, tz)
         Image(systemName: day ? "sun.max.fill" : "moon.fill")
-            .foregroundStyle(mode == .fullColor ? (day ? Color.orange : Color.indigo) : Color.secondary)
+            .foregroundStyle(mode == .fullColor ? (day ? Color.orange : Color.indigo) : (prominent ? Color.primary : Color.secondary))
             .accessibilityLabel(Text(day ? "Daytime" : "Night"))
     }
 }
@@ -428,7 +430,62 @@ struct RectangularAccessoryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
+    /// Two or three cities, one per row. The large form first: names and times at full strength
+    /// in the plain system face, the sizes the Lock Screen is easy to read at. If any row is too
+    /// wide for the slot at that size (a 12-hour time with a long marker beside a four-character
+    /// name), every row takes the compact form together, so rows never differ in size and
+    /// nothing is cut off.
     private var list: some View {
+        ViewThatFits(in: .horizontal) {
+            largeRows
+            compactRows
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var largeRows: some View {
+        VStack(alignment: .leading, spacing: snapshot.cities.count >= 3 ? 3.5 : 6) {
+            ForEach(snapshot.cities) { city in
+                let tz = city.timeZone
+                let offset = TimeMath.dayOffset(snapshot.now, tz, today: snapshot.now)
+                let meridiem = TimeMath.meridiem(snapshot.now, tz)
+                // No stack spacing: it would also be added on both sides of the spacer, and those
+                // few points decide whether a four-character name with a day badge still fits.
+                HStack(spacing: 0) {
+                    if AppSettings.showsDayNight {
+                        DayNightSymbol(date: snapshot.now, tz: tz, prominent: true)
+                            .font(.system(size: 13, weight: .semibold))
+                            .frame(width: 16)
+                            .padding(.trailing, 6)
+                    }
+                    Text(city.shortName)
+                        .font(.system(size: 15.5, weight: .medium))
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        if offset != 0 {
+                            Text(dayBadge(offset))
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .baselineOffset(3)
+                        }
+                        Text(TimeMath.clock(snapshot.now, tz))
+                            .font(.system(size: 16.5, weight: .medium))
+                            .widgetAccentable()
+                        if !meridiem.isEmpty {
+                            Text(meridiem)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .monospacedDigit()
+                    .lineLimit(1)
+                }
+            }
+        }
+    }
+
+    private var compactRows: some View {
         let rowFont: CGFloat = snapshot.cities.count >= 3 ? 14 : 16
         return VStack(alignment: .leading, spacing: snapshot.cities.count >= 3 ? 0 : 3) {
             ForEach(snapshot.cities) { city in
@@ -459,7 +516,6 @@ struct RectangularAccessoryView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
