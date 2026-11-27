@@ -123,8 +123,10 @@ struct CityCell: View {
         let offset = TimeMath.dayOffset(date, tz, today: now)
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
-                DayNightSymbol(date: date, tz: tz)
-                    .font(.system(size: 11, weight: .semibold))
+                if AppSettings.showsDayNight {
+                    DayNightSymbol(date: date, tz: tz)
+                        .font(.system(size: 11, weight: .semibold))
+                }
                 ViewThatFits(in: .horizontal) {
                     Text(city.name)
                     Text(city.shortName)
@@ -364,7 +366,7 @@ struct RectangularAccessoryView: View {
         let offset = TimeMath.dayOffset(snapshot.now, tz, today: snapshot.now)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
-                DayNightSymbol(date: snapshot.now, tz: tz)
+                if AppSettings.showsDayNight { DayNightSymbol(date: snapshot.now, tz: tz) }
                 ViewThatFits(in: .horizontal) {
                     Text(city.name)
                     Text(city.shortName)
@@ -387,9 +389,11 @@ struct RectangularAccessoryView: View {
                 let tz = city.timeZone
                 let offset = TimeMath.dayOffset(snapshot.now, tz, today: snapshot.now)
                 HStack(spacing: 4) {
-                    DayNightSymbol(date: snapshot.now, tz: tz)
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 13)
+                    if AppSettings.showsDayNight {
+                        DayNightSymbol(date: snapshot.now, tz: tz)
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 13)
+                    }
                     Text(city.shortName)
                         .font(.system(size: rowFont - 1, weight: .semibold))
                         .foregroundStyle(.secondary)
@@ -436,7 +440,7 @@ struct CircularAccessoryView: View {
                 Group {
                     if offset != 0 {
                         Text(dayBadge(offset))
-                    } else {
+                    } else if AppSettings.showsDayNight {
                         DayNightSymbol(date: snapshot.now, tz: tz)
                     }
                 }

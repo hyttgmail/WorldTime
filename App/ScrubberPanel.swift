@@ -5,6 +5,7 @@ import SwiftUI
 struct ScrubberPanel: View {
     let now: Date
     @Binding var offsetMinutes: Int
+    @EnvironmentObject private var settings: SettingsStore
 
     static let rangeMinutes = 12 * 60
     static let step = 15
@@ -18,7 +19,7 @@ struct ScrubberPanel: View {
                     Text(isPreviewing ? TimeMath.deltaLabel(from: now, to: target) : String(localized: "Now"))
                         .font(.headline)
                         .monospacedDigit()
-                        .foregroundStyle(isPreviewing ? Palette.accent : .primary)
+                        .foregroundStyle(isPreviewing ? settings.accent.color : .primary)
                         .contentTransition(.numericText())
                     Text(isPreviewing ? localSummary(target) : String(localized: "Drag to compare times"))
                         .font(.footnote)

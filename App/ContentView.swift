@@ -2,7 +2,9 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var store: CityStore
+    @EnvironmentObject private var settings: SettingsStore
     @State private var showingPicker = ContentView.initialShowPicker
+    @State private var showingSettings = ContentView.initialShowSettings
     /// Minutes from now chosen on the scrubber; 0 means live time. Local to the app on purpose.
     @State private var offsetMinutes: Int = ContentView.initialOffset
 
@@ -15,6 +17,13 @@ struct ContentView: View {
             .navigationTitle("World Time")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
+                    } label: {
+                        Label("More", systemImage: "ellipsis")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     // Title and symbol: on iPhone Duo the bar can move to a vertical edge,
                     // and the HIG asks for both on every item that isn't text-only.
@@ -31,6 +40,9 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingPicker) {
                 CityPickerView()
+            }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView()
             }
         }
     }
@@ -86,6 +98,14 @@ struct ContentView: View {
         #endif
     }
 
+    private static var initialShowSettings: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "demoShowSettings")
+        #else
+        return false
+        #endif
+    }
+
     private static var initialOffset: Int {
         #if DEBUG
         return UserDefaults.standard.integer(forKey: "demoScrubMinutes")
@@ -101,6 +121,8 @@ struct CityRow: View {
     let date: Date
     let now: Date
     let isPreviewing: Bool
+    /// Observed so that a change in Settings redraws the row at once, not at the next minute.
+    @EnvironmentObject private var settings: SettingsStore
 
     var body: some View {
         let tz = city.timeZone
@@ -108,7 +130,7 @@ struct CityRow: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
-                    AppDayNightSymbol(date: date, tz: tz)
+                    if settings.showsDayNight { AppDayNightSymbol(date: date, tz: tz) }
                     subtitle(offset: offset, tz: tz)
                 }
                 .font(.subheadline)
@@ -131,7 +153,7 @@ struct CityRow: View {
                     Text(meridiem).font(.title3)
                 }
             }
-            .foregroundStyle(isPreviewing ? Palette.accent : .primary)
+            .foregroundStyle(isPreviewing ? settings.accent.color : .primary)
             .lineLimit(1)
         }
         .padding(.vertical, 6)

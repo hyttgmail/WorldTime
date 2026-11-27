@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CityPickerView: View {
     @EnvironmentObject private var store: CityStore
+    @EnvironmentObject private var settings: SettingsStore
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
@@ -60,7 +61,7 @@ struct CityPickerView: View {
                     .foregroundStyle(.secondary)
                 Image(systemName: "checkmark")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(settings.accent.color)
                     .opacity(added ? 1 : 0)
                     .frame(width: 20)
             }
