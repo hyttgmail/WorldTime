@@ -16148,313 +16148,313 @@
         }
       }
     },
-    "Open World Time" : {
-      "comment" : "Mac: button of the menu bar panel; opens the main window. World Time is the app's name and stays in English in every language",
+    "Open WorldTime" : {
+      "comment" : "Mac: button of the menu bar panel; opens the main window. WorldTime is the app's name and stays in English in every language",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح World Time"
+            "value" : "فتح WorldTime"
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отвори World Time"
+            "value" : "Отвори WorldTime"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time খুলুন"
+            "value" : "WorldTime খুলুন"
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obre World Time"
+            "value" : "Obre WorldTime"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otevřít World Time"
+            "value" : "Otevřít WorldTime"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åbn World Time"
+            "value" : "Åbn WorldTime"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time öffnen"
+            "value" : "WorldTime öffnen"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Άνοιγμα World Time"
+            "value" : "Άνοιγμα WorldTime"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir World Time"
+            "value" : "Abrir WorldTime"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir World Time"
+            "value" : "Abrir WorldTime"
           }
         },
         "es-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir World Time"
+            "value" : "Abrir WorldTime"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avaa World Time"
+            "value" : "Avaa WorldTime"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir World Time"
+            "value" : "Ouvrir WorldTime"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir World Time"
+            "value" : "Ouvrir WorldTime"
           }
         },
         "gu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time ખોલો"
+            "value" : "WorldTime ખોલો"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פתיחת ״World Time״"
+            "value" : "פתיחת ״WorldTime״"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time खोलें"
+            "value" : "WorldTime खोलें"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvori World Time"
+            "value" : "Otvori WorldTime"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time megnyitása"
+            "value" : "WorldTime megnyitása"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka World Time"
+            "value" : "Buka WorldTime"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri World Time"
+            "value" : "Apri WorldTime"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Timeを開く"
+            "value" : "WorldTimeを開く"
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time қолданбасын ашу"
+            "value" : "WorldTime қолданбасын ашу"
           }
         },
         "kn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time ತೆರೆಯಿರಿ"
+            "value" : "WorldTime ತೆರೆಯಿರಿ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time 열기"
+            "value" : "WorldTime 열기"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atidaryti „World Time“"
+            "value" : "Atidaryti „WorldTime“"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time തുറക്കൂ"
+            "value" : "WorldTime തുറക്കൂ"
           }
         },
         "mr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time उघडा"
+            "value" : "WorldTime उघडा"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka World Time"
+            "value" : "Buka WorldTime"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Åpne World Time"
+            "value" : "Åpne WorldTime"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open World Time"
+            "value" : "Open WorldTime"
           }
         },
         "or" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time ଖୋଲନ୍ତୁ"
+            "value" : "WorldTime ଖୋଲନ୍ତୁ"
           }
         },
         "pa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time ਖੋਲ੍ਹੋ"
+            "value" : "WorldTime ਖੋਲ੍ਹੋ"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz World Time"
+            "value" : "Otwórz WorldTime"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir World Time"
+            "value" : "Abrir WorldTime"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir World Time"
+            "value" : "Abrir WorldTime"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deschideți World Time"
+            "value" : "Deschideți WorldTime"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть «World Time»"
+            "value" : "Открыть «WorldTime»"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otvoriť World Time"
+            "value" : "Otvoriť WorldTime"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpri World Time"
+            "value" : "Odpri WorldTime"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna World Time"
+            "value" : "Öppna WorldTime"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time-ஐத் திற"
+            "value" : "WorldTime-ஐத் திற"
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time తెరవండి"
+            "value" : "WorldTime తెరవండి"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด World Time"
+            "value" : "เปิด WorldTime"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time’ı Aç"
+            "value" : "WorldTime’ı Aç"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити «World Time»"
+            "value" : "Відкрити «WorldTime»"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World Time کھولیں"
+            "value" : "WorldTime کھولیں"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở World Time"
+            "value" : "Mở WorldTime"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟 World Time"
+            "value" : "開啟 WorldTime"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开 World Time"
+            "value" : "打开 WorldTime"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打開 World Time"
+            "value" : "打開 WorldTime"
           }
         }
       }

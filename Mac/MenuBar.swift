@@ -142,9 +142,9 @@ struct MenuBarPanel: View {
             .disabled(store.cities.isEmpty)
             Spacer()
             Button { show(nil) } label: {
-                Label("Open World Time", systemImage: "macwindow").labelStyle(.iconOnly)
+                Label("Open WorldTime", systemImage: "macwindow").labelStyle(.iconOnly)
             }
-            .help(Text("Open World Time"))
+            .help(Text("Open WorldTime"))
             SettingsLink {
                 Label("Settings", systemImage: "gearshape").labelStyle(.iconOnly)
             }
