@@ -34,6 +34,8 @@ final class CityStore: ObservableObject {
     }
 
     func toggle(_ city: City) {
+        // A place from a map search is recorded before its id goes into the list.
+        if city.isCustom { CustomCities.add(city) }
         if contains(city) { cities.removeAll { $0.id == city.id } } else { cities.append(city) }
         save()
     }

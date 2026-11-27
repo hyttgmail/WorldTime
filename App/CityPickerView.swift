@@ -5,11 +5,15 @@ struct CityPickerView: View {
     @EnvironmentObject private var settings: SettingsStore
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    /// Towns and cities outside the catalog, found through Apple Maps for the current query.
+    @State private var places: [City] = []
+    @State private var isSearchingPlaces = false
 
     var body: some View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
-                let results = CityCatalog.search(query)
+                // A place added from the map section stays in that section while the query stands.
+                let results = CityCatalog.search(query).filter { city in !places.contains { $0.id == city.id } }
                 List {
                     ForEach(sections(results), id: \.key) { section in
                         Section {
@@ -21,15 +25,31 @@ struct CityPickerView: View {
                         }
                         .indexLabel(section.key)
                     }
+                    if !places.isEmpty || isSearchingPlaces {
+                        Section {
+                            if places.isEmpty {
+                                HStack(spacing: 10) {
+                                    ProgressView()
+                                    Text("Searching…").foregroundStyle(.secondary)
+                                }
+                            }
+                            ForEach(places) { city in
+                                row(city, now: context.date)
+                            }
+                        } header: {
+                            Text("More Places")
+                        }
+                    }
                 }
                 .listStyle(.plain)
                 .indexVisible()
                 .overlay {
-                    if results.isEmpty {
+                    if results.isEmpty, places.isEmpty, !isSearchingPlaces {
                         ContentUnavailableView.search(text: query)
                     }
                 }
             }
+            .task(id: query) { await searchPlaces() }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search cities"))
             .navigationTitle("Add City")
             .navigationBarTitleDisplayMode(.inline)
@@ -39,6 +59,23 @@ struct CityPickerView: View {
                 }
             }
         }
+    }
+
+    /// Asks Apple Maps once the typing pauses; a new keystroke cancels the wait and the request.
+    private func searchPlaces() async {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard #available(iOS 18.0, *), text.count >= 2 else {
+            places = []
+            isSearchingPlaces = false
+            return
+        }
+        isSearchingPlaces = true
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        let found = await PlaceSearch.cities(matching: text)
+        guard !Task.isCancelled else { return }
+        places = found
+        isSearchingPlaces = false
     }
 
     private func row(_ city: City, now: Date) -> some View {
