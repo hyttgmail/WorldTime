@@ -124,17 +124,6 @@ private struct ClockBanner: View {
     var body: some View {
         let target = state.preview(isStale: isStale)
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                header(target: target)
-                Spacer(minLength: 4)
-                if target != nil {
-                    Button(intent: ClockActivityNowIntent()) { pill(Text("Now")) }
-                        .buttonStyle(.plain)
-                }
-                // Earlier, then later: the pair mirrors in right-to-left languages.
-                stepButton(-1)
-                stepButton(1)
-            }
             if state.cities.isEmpty {
                 Text("Add cities in the app")
                     .font(.footnote)
@@ -142,6 +131,27 @@ private struct ClockBanner: View {
             } else {
                 cityGrid(target: target)
             }
+            // Below the cities, as in the app's panel: one row, so the banner keeps its height
+            // under the Lock Screen's limit. "Back to Now" where it fits, else "Now".
+            ViewThatFits(in: .horizontal) {
+                controls(target: target, backToNow: Text("Back to Now"))
+                controls(target: target, backToNow: Text("Now"))
+            }
+        }
+    }
+
+    private func controls(target: Date?, backToNow: Text) -> some View {
+        HStack(spacing: 8) {
+            header(target: target)
+            Spacer(minLength: 4)
+            if target != nil {
+                Button(intent: ClockActivityNowIntent()) { pill(backToNow, prominent: true) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Back to Now"))
+            }
+            // Earlier, then later: the pair mirrors in right-to-left languages.
+            stepButton(-1)
+            stepButton(1)
         }
     }
 
@@ -170,19 +180,21 @@ private struct ClockBanner: View {
     private func stepButton(_ hours: Int) -> some View {
         let now = Date()
         return Button(intent: ClockActivityShiftIntent(hours: hours)) {
-            pill(Text(TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(hours) * 3600))).monospacedDigit())
+            pill(Text(TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(hours) * 3600))).monospacedDigit(), prominent: false)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(hours < 0 ? "Earlier" : "Later"))
     }
 
-    private func pill(_ text: Text) -> some View {
+    /// The app's buttons in small: steps tinted with the accent, back-to-now filled with it.
+    private func pill(_ text: Text, prominent: Bool) -> some View {
         text
             .font(.footnote.weight(.semibold))
             .lineLimit(1)
+            .foregroundStyle(prominent ? Color.white : state.accentColor)
             .padding(.horizontal, 12)
             .frame(minHeight: 28)
-            .background(Capsule().fill(.fill.secondary))
+            .background(Capsule().fill(prominent ? state.accentColor : state.accentColor.opacity(0.22)))
     }
 
     /// Two columns, so four cities take two rows and the banner stays under the Lock Screen's

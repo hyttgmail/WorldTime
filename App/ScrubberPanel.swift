@@ -36,9 +36,17 @@ struct ScrubberPanel: View {
                 }
                 Spacer()
                 if isPreviewing {
-                    Button("Now") {
+                    Button {
                         withAnimation(.snappy) { scrub.reset() }
+                    } label: {
+                        // An action, not the state: "Now" alone also titles the panel in live time.
+                        // Some languages say it at length; then the short word.
+                        ViewThatFits(in: .horizontal) {
+                            Text("Back to Now")
+                            Text("Now")
+                        }
                     }
+                    .accessibilityLabel(Text("Back to Now"))
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
                     .controlSize(.small)

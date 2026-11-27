@@ -19,9 +19,9 @@ final class FlightTests: XCTestCase {
         preview.tap()
 
         // Back in the list, previewing the landing: the flight row is there and so is Now.
-        XCTAssertTrue(app.buttons["Now"].waitForExistence(timeout: 3), "the list is not previewing")
+        XCTAssertTrue(app.buttons["Back to Now"].waitForExistence(timeout: 3), "the list is not previewing")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Tokyo' AND label CONTAINS 'London'")).firstMatch.exists,
                       "no flight row above the list")
-        app.buttons["Now"].tap()
+        app.buttons["Back to Now"].tap()
     }
 }

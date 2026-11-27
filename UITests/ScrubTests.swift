@@ -13,24 +13,24 @@ final class ScrubTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-demoHourCycle", "system"]
         app.launch()
-        if app.buttons["Now"].waitForExistence(timeout: 1) { app.buttons["Now"].tap() }
+        if app.buttons["Back to Now"].waitForExistence(timeout: 1) { app.buttons["Back to Now"].tap() }
 
         app.buttons["step180"].tap()
         app.buttons["step180"].tap()
         app.buttons["step-60"].tap()
-        XCTAssertTrue(app.buttons["Now"].waitForExistence(timeout: 2), "no preview after stepping")
+        XCTAssertTrue(app.buttons["Back to Now"].waitForExistence(timeout: 2), "no preview after stepping")
         sleep(1)   // the write waits for a pause
         shoot("scrub-stepped")
 
         XCUIDevice.shared.press(.home)
         sleep(1)
         app.activate()
-        XCTAssertTrue(app.buttons["Now"].waitForExistence(timeout: 3), "preview lost on return")
+        XCTAssertTrue(app.buttons["Back to Now"].waitForExistence(timeout: 3), "preview lost on return")
         shoot("scrub-returned")
 
-        app.buttons["Now"].tap()
+        app.buttons["Back to Now"].tap()
         sleep(1)
-        XCTAssertFalse(app.buttons["Now"].exists, "Now button still shown in live time")
+        XCTAssertFalse(app.buttons["Back to Now"].exists, "Now button still shown in live time")
     }
 
     /// Tapping a row makes its city the anchor: the scrubber's summary is then read on that
@@ -64,7 +64,7 @@ final class ScrubTests: XCTestCase {
         shoot("meeting-notice")
         sleep(4)   // the notice gives way to the usual summary
         shoot("meeting")
-        if app.buttons["Now"].exists { app.buttons["Now"].tap() }
+        if app.buttons["Back to Now"].exists { app.buttons["Back to Now"].tap() }
     }
 
     private func shoot(_ name: String) {

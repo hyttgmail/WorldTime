@@ -52,7 +52,7 @@ final class LockScreenTests: XCTestCase {
         sleep(1)
         later.tap()
         sleep(2)
-        let now = springboard.buttons["Now"].firstMatch
+        let now = springboard.buttons["Back to Now"].firstMatch
         XCTAssertTrue(now.waitForExistence(timeout: 3), "no preview after stepping on the Lock Screen")
         shoot("activity-preview")
 
