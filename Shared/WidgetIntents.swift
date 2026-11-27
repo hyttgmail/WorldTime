@@ -97,6 +97,8 @@ struct ShiftHoursIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         SharedStore.shiftScrub(hours: hours)
+        // The preview is shared: reload every widget, not only the one that was tapped.
+        SharedStore.reloadWidgets()
         return .result()
     }
 }
@@ -118,6 +120,7 @@ struct SetScrubTimeIntent: AppIntent {
         } else {
             SharedStore.setScrub(target: date)
         }
+        SharedStore.reloadWidgets()
         return .result()
     }
 }
@@ -147,6 +150,7 @@ struct ResetScrubIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         SharedStore.setScrub(target: nil)
+        SharedStore.reloadWidgets()
         return .result()
     }
 }
