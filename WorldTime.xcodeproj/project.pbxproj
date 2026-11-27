@@ -21,6 +21,7 @@
 		473FFB39E1C6AEA5773AB41D /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E40BFE0A92C72F85CE351E /* Palette.swift */; };
 		48312951DFA01F773F8C2217 /* TimelineStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF030217A7F36F78B3F7D7E /* TimelineStrip.swift */; };
 		501A47C5CD73437AE3FBB866 /* Cities.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3F6150DA61E956D1C732101B /* Cities.xcstrings */; };
+		514C71DDED645024EAFCC4BA /* ScrubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E5181754FD16C2D92F5C834 /* ScrubTests.swift */; };
 		61567A414F141B273D0E581C /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		6229B7544B4B799FB64C5A70 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E40BFE0A92C72F85CE351E /* Palette.swift */; };
 		66B1FC9D030A05BF092B2626 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2367ABFB98AF846DAF8A5428 /* WidgetViews.swift */; };
@@ -40,6 +41,7 @@
 		ADECFBF010E8346789F1CCD2 /* ClockActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9534DA505F27C3556FF1A109 /* ClockActivity.swift */; };
 		B002BFF1436FD69992B57806 /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2367ABFB98AF846DAF8A5428 /* WidgetViews.swift */; };
 		B5C853C4B77B3017CDE7DADB /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F56C646E7221E4B141B028F /* AppSettings.swift */; };
+		BA66F8E976C0F3409855C61A /* ScrubModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71EAC892698C284CF72A58FB /* ScrubModel.swift */; };
 		BD37B2A5674F51165DF04C80 /* CityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 919DD8130CE8581D8D8946C4 /* CityStore.swift */; };
 		BE1B07BE2C22F1C0732A0DFD /* MenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A17569B1A48D7C48917C28E /* MenuBar.swift */; };
 		C037C060FECAC6F6278E0F20 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */; };
@@ -117,10 +119,12 @@
 		6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotExporter.swift; sourceTree = "<group>"; };
 		6D9A43FB3BB6DD0FD063AF8A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		7127CEE92A3930F4ACA215E4 /* WorldTimeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeWidget.swift; sourceTree = "<group>"; };
+		71EAC892698C284CF72A58FB /* ScrubModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubModel.swift; sourceTree = "<group>"; };
 		8535187D21D64209FCABF7CF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		888A4E4D1C2FC8CC8ADD7F2C /* WorldTime.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = WorldTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		919DD8130CE8581D8D8946C4 /* CityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityStore.swift; sourceTree = "<group>"; };
 		9534DA505F27C3556FF1A109 /* ClockActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockActivity.swift; sourceTree = "<group>"; };
+		9E5181754FD16C2D92F5C834 /* ScrubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubTests.swift; sourceTree = "<group>"; };
 		A3137002DA51E9583BD0638B /* WorldTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WorldTime.entitlements; sourceTree = "<group>"; };
 		A384F60878E0DBD6EA1916C7 /* LiveActivityProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityProbe.swift; sourceTree = "<group>"; };
 		A99AE754B1AB9AB227B8134E /* WorldTimeWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WorldTimeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -164,6 +168,7 @@
 				3C1192DBE2740A2D1B56D8B4 /* Info.plist */,
 				A384F60878E0DBD6EA1916C7 /* LiveActivityProbe.swift */,
 				F2F3C7BB9504DB0E0348F2AB /* ScrubberPanel.swift */,
+				71EAC892698C284CF72A58FB /* ScrubModel.swift */,
 				28B601E03BE533957F033AA6 /* SettingsStore.swift */,
 				CBB46CEB2D33349486BF75B6 /* SettingsView.swift */,
 				6D1A412C17EF0DB8DFD9502E /* SnapshotExporter.swift */,
@@ -218,6 +223,7 @@
 			isa = PBXGroup;
 			children = (
 				FFB7C6D276F0D25903FCB591 /* LockScreenTests.swift */,
+				9E5181754FD16C2D92F5C834 /* ScrubTests.swift */,
 				3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */,
 				6080D3325B5E673FB77ED0C0 /* WidgetPlacementTests.swift */,
 			);
@@ -458,6 +464,7 @@
 				6881B639D3E181059996CF6D /* ContentView.swift in Sources */,
 				0D410FCFBD8105EE71549B7C /* LiveActivityProbe.swift in Sources */,
 				AD9AF0D0855CAB759238A7B7 /* Palette.swift in Sources */,
+				BA66F8E976C0F3409855C61A /* ScrubModel.swift in Sources */,
 				FEACC645B05E9E5EC2615FBA /* ScrubberPanel.swift in Sources */,
 				D04C5D59AABAE89A941A88EA /* SettingsStore.swift in Sources */,
 				C8800D8BAD375C362FED886F /* SettingsView.swift in Sources */,
@@ -513,6 +520,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E52C6C0250DA86E3EF6E2FC2 /* LockScreenTests.swift in Sources */,
+				514C71DDED645024EAFCC4BA /* ScrubTests.swift in Sources */,
 				072DA499CCC13C171A733778 /* SettingsTests.swift in Sources */,
 				FA657D92C37514C7A36ABDA1 /* WidgetPlacementTests.swift in Sources */,
 			);

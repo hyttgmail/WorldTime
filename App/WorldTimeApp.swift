@@ -4,6 +4,7 @@ import SwiftUI
 struct WorldTimeApp: App {
     @StateObject private var store = CityStore()
     @StateObject private var settings = SettingsStore()
+    @StateObject private var scrub = ScrubModel()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -11,14 +12,21 @@ struct WorldTimeApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(settings)
+                .environmentObject(scrub)
                 .tint(settings.accent.color)
                 // Not `preferredColorScheme`: going back to nil leaves an open sheet in the old scheme.
                 .onChange(of: settings.appearance, initial: true) { _, appearance in
                     WindowAppearance.apply(appearance)
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    // A window opened later (iPad) starts without the override.
-                    if phase == .active { WindowAppearance.apply(settings.appearance) }
+                    if phase == .active {
+                        // A window opened later (iPad) starts without the override.
+                        WindowAppearance.apply(settings.appearance)
+                        // A widget may have changed or ended the preview while the app was away.
+                        scrub.adoptShared()
+                    } else {
+                        scrub.flush()
+                    }
                 }
                 #if DEBUG
                 .task { await SnapshotExporter.runIfRequested() }

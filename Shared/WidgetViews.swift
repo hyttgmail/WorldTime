@@ -225,7 +225,9 @@ struct HourStrip: View {
     var body: some View {
         let start = TimeMath.topOfHour(snapshot.now)
         let stops = (0..<12).map { start.addingTimeInterval(TimeInterval($0) * 2 * 3600) }
-        let selected = snapshot.scrubTarget.map { TimeMath.topOfHour($0) } ?? start
+        // A preview set in the app can be a past or an off-the-hour time: then no stop is selected
+        // and the Preview header alone says what is shown.
+        let selected = snapshot.scrubTarget ?? start
         HStack(spacing: 0) {
             ForEach(stops, id: \.self) { stop in
                 let isSelected = abs(stop.timeIntervalSince(selected)) < 1

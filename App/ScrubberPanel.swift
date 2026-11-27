@@ -1,27 +1,31 @@
 import SwiftUI
 
-/// Floating glass panel with a system slider: ±12 hours around now in 15-minute steps.
-/// The fill grows from "now" (the neutral value) in either direction.
+/// Floating glass panel that previews another moment: a system slider for ±12 hours around now in
+/// 15-minute steps, and step buttons that reach a full day either way.
+/// The slider's fill grows from "now" (the neutral value) in either direction.
 struct ScrubberPanel: View {
     let now: Date
-    @Binding var offsetMinutes: Int
+    @EnvironmentObject private var scrub: ScrubModel
     @EnvironmentObject private var settings: SettingsStore
 
-    static let rangeMinutes = 12 * 60
+    static let sliderMinutes = 12 * 60
     static let step = 15
+    /// Step buttons, in minutes. Laid out leading to trailing, so they mirror with the slider.
+    static let steps = [-180, -60, 60, 180]
 
     var body: some View {
-        let target = now.addingTimeInterval(TimeInterval(offsetMinutes) * 60)
-        let isPreviewing = offsetMinutes != 0
+        let offset = scrub.offsetMinutes(at: now)
+        let target = scrub.target(at: now)
+        let isPreviewing = target != nil
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(isPreviewing ? TimeMath.deltaLabel(from: now, to: target) : String(localized: "Now"))
+                    Text(target.map { TimeMath.deltaLabel(from: now, to: $0) } ?? String(localized: "Now"))
                         .font(.headline)
                         .monospacedDigit()
                         .foregroundStyle(isPreviewing ? settings.accent.color : .primary)
                         .contentTransition(.numericText())
-                    Text(isPreviewing ? localSummary(target) : String(localized: "Drag to compare times"))
+                    Text(target.map(localSummary) ?? String(localized: "Drag to compare times"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
@@ -29,7 +33,7 @@ struct ScrubberPanel: View {
                 Spacer()
                 if isPreviewing {
                     Button("Now") {
-                        withAnimation(.snappy) { offsetMinutes = 0 }
+                        withAnimation(.snappy) { scrub.reset() }
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
@@ -37,7 +41,8 @@ struct ScrubberPanel: View {
                     .transition(.opacity.combined(with: .scale))
                 }
             }
-            slider
+            slider(offset: offset)
+            stepButtons(offset: offset)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
@@ -49,29 +54,31 @@ struct ScrubberPanel: View {
         .padding(.bottom, 4)
         .animation(.snappy, value: isPreviewing)
         // One tick of haptic feedback per hour crossed.
-        .sensoryFeedback(.selection, trigger: Int((Double(offsetMinutes) / 60).rounded(.down)))
+        .sensoryFeedback(.selection, trigger: scrub.hapticHour)
     }
 
-    private var value: Binding<Double> {
+    /// The slider shows the offset held to its own range: past ±12 hours, reached with the step
+    /// buttons, the thumb rests at the end.
+    private func value(offset: Int) -> Binding<Double> {
         Binding(
-            get: { Double(offsetMinutes) },
-            set: { offsetMinutes = Int(($0 / Double(Self.step)).rounded()) * Self.step }
+            get: { Double(max(-Self.sliderMinutes, min(Self.sliderMinutes, offset))) },
+            set: { scrub.setOffset(Int(($0 / Double(Self.step)).rounded()) * Self.step, now: now) }
         )
     }
 
-    private var range: ClosedRange<Double> { Double(-Self.rangeMinutes)...Double(Self.rangeMinutes) }
+    private var range: ClosedRange<Double> { Double(-Self.sliderMinutes)...Double(Self.sliderMinutes) }
 
-    private static let tickValues: [Double] = stride(from: -rangeMinutes, through: rangeMinutes, by: 180).map(Double.init)
+    private static let tickValues: [Double] = stride(from: -sliderMinutes, through: sliderMinutes, by: 180).map(Double.init)
 
-    @ViewBuilder private var slider: some View {
-        let start = now.addingTimeInterval(TimeInterval(-Self.rangeMinutes) * 60)
-        let end = now.addingTimeInterval(TimeInterval(Self.rangeMinutes) * 60)
+    @ViewBuilder private func slider(offset: Int) -> some View {
+        let start = now.addingTimeInterval(TimeInterval(-Self.sliderMinutes) * 60)
+        let end = now.addingTimeInterval(TimeInterval(Self.sliderMinutes) * 60)
         Group {
             if #available(iOS 26.0, *) {
                 // No `step:` here: a stepped slider draws a tick per step (97 of them).
                 // The binding already snaps to 15 minutes; ticks mark every 3 hours.
                 Slider(
-                    value: value,
+                    value: value(offset: offset),
                     in: range,
                     neutralValue: 0,
                     label: { Text("Time") },
@@ -82,7 +89,7 @@ struct ScrubberPanel: View {
                     }
                 )
             } else {
-                Slider(value: value, in: range, step: Double(Self.step)) {
+                Slider(value: value(offset: offset), in: range, step: Double(Self.step)) {
                     Text("Time")
                 } minimumValueLabel: {
                     edgeLabel(start)
@@ -95,17 +102,42 @@ struct ScrubberPanel: View {
             }
         }
         .accessibilityIdentifier("scrubber")
-        .accessibilityValue(Text(offsetMinutes == 0
+        .accessibilityValue(Text(offset == 0
             ? String(localized: "Now")
-            : TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(offsetMinutes) * 60))))
+            : TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(offset) * 60))))
         .accessibilityAdjustableAction { direction in
             // One hour per swipe, as with the previous ruler.
             let delta = direction == .increment ? 60 : (direction == .decrement ? -60 : 0)
-            offsetMinutes = max(-Self.rangeMinutes, min(Self.rangeMinutes, offsetMinutes + delta))
+            scrub.shift(byMinutes: delta, now: now)
         }
     }
 
-    /// "−12h" / "+12h" at either end of the range.
+    /// "−3h  −1h  +1h  +3h": whole-hour steps, which also carry the preview past the slider's
+    /// ends, up to a day from now.
+    private func stepButtons(offset: Int) -> some View {
+        HStack(spacing: 8) {
+            ForEach(Self.steps, id: \.self) { minutes in
+                let stepEnd = now.addingTimeInterval(TimeInterval(minutes) * 60)
+                Button {
+                    withAnimation(.snappy) { scrub.shift(byMinutes: minutes, now: now) }
+                } label: {
+                    Text(TimeMath.deltaLabel(from: now, to: stepEnd))
+                        .font(.subheadline.weight(.medium))
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
+                .controlSize(.small)
+                .disabled(minutes < 0 ? offset <= -ScrubModel.rangeMinutes : offset >= ScrubModel.rangeMinutes)
+                .accessibilityIdentifier("step\(minutes)")
+                .accessibilityLabel(Text(minutes < 0 ? "Earlier" : "Later"))
+                .accessibilityValue(Text(Duration.seconds(abs(minutes) * 60).formatted(.units(allowed: [.hours], width: .wide))))
+            }
+        }
+    }
+
+    /// "−12h" / "+12h" at either end of the slider.
     private func edgeLabel(_ date: Date) -> some View {
         Text(TimeMath.deltaLabel(from: now, to: date))
             .font(.caption2)

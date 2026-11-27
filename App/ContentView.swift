@@ -3,10 +3,9 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var store: CityStore
     @EnvironmentObject private var settings: SettingsStore
+    @EnvironmentObject private var scrub: ScrubModel
     @State private var showingPicker = ContentView.initialShowPicker
     @State private var showingSettings = ContentView.initialShowSettings
-    /// Minutes from now chosen on the scrubber; 0 means live time. Local to the app on purpose.
-    @State private var offsetMinutes: Int = ContentView.initialOffset
 
     var body: some View {
         NavigationStack {
@@ -53,16 +52,16 @@ struct ContentView: View {
     // folded iPhone Duo is handled by `avoidingFold()` instead.
     private func arranged(now: Date) -> some View {
         cityList(now: now).bottomBar {
-            ScrubberPanel(now: now, offsetMinutes: $offsetMinutes)
+            ScrubberPanel(now: now)
                 .avoidingFold()
         }
     }
 
     private func cityList(now: Date) -> some View {
-        let shown = now.addingTimeInterval(TimeInterval(offsetMinutes) * 60)
+        let target = scrub.target(at: now)
         return List {
             ForEach(store.cities) { city in
-                CityRow(city: city, date: shown, now: now, isPreviewing: offsetMinutes != 0)
+                CityRow(city: city, date: target ?? now, now: now, isPreviewing: target != nil)
             }
             .onDelete(perform: store.remove)
             .onMove(perform: store.move)
@@ -103,14 +102,6 @@ struct ContentView: View {
         return UserDefaults.standard.bool(forKey: "demoShowSettings")
         #else
         return false
-        #endif
-    }
-
-    private static var initialOffset: Int {
-        #if DEBUG
-        return UserDefaults.standard.integer(forKey: "demoScrubMinutes")
-        #else
-        return 0
         #endif
     }
 }
