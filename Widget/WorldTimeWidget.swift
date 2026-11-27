@@ -79,5 +79,8 @@ struct WorldTimeWidget: Widget {
 struct WorldTimeWidgetBundle: WidgetBundle {
     var body: some Widget {
         WorldTimeWidget()
+        if #available(iOS 18.0, *) {
+            ClockLiveActivity()
+        }
     }
 }

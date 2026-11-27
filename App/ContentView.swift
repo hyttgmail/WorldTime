@@ -20,6 +20,14 @@ struct ContentView: View {
                     // and the HIG asks for both on every item that isn't text-only.
                     Button { showingPicker = true } label: { Label("Add City", systemImage: "plus") }
                 }
+                #if DEBUG
+                // PROBE, temporary: lets the Live Activity check be started on a phone.
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { LiveActivityProbe.start() } label: {
+                        Label { Text(verbatim: "Live Activity Probe") } icon: { Image(systemName: "clock.badge.questionmark") }
+                    }
+                }
+                #endif
             }
             .sheet(isPresented: $showingPicker) {
                 CityPickerView()

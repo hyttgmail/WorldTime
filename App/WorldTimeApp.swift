@@ -11,6 +11,7 @@ struct WorldTimeApp: App {
                 .tint(Palette.accent)
                 #if DEBUG
                 .task { await SnapshotExporter.runIfRequested() }
+                .task { LiveActivityProbe.runIfRequested() }
                 #endif
         }
     }
