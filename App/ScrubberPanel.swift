@@ -30,6 +30,9 @@ struct ScrubberPanel: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
+                        // One line in every language: a second one would make the panel jump.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 Spacer()
                 if isPreviewing {

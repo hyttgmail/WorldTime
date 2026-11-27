@@ -27,7 +27,7 @@ struct SettingsView: View {
                 Section {
                     Toggle("Local Time in Lock Screen Widgets", isOn: $settings.showsLocalOnLockScreen)
                 } footer: {
-                    Text("The Lock Screen already shows your local time, so its widgets leave it out and show the next cities of your list. A widget with its own cities shows exactly those.")
+                    Text("The Lock Screen already shows your local time, so widgets that follow this list leave it out.")
                 }
                 Section {
                     // The app's language is a system setting; this row leads there.

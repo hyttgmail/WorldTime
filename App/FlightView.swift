@@ -59,8 +59,16 @@ struct FlightView: View {
             }
             .environment(\.timeZone, from?.timeZone ?? .current)
             .environment(\.locale, TimeMath.settingLocale)
+            // The value sits under the label, not beside it: next to a stepper a long word for
+            // "Duration" would be broken in the middle.
             Stepper(value: hours, in: 0...23) {
-                LabeledContent("Duration") { Text(durationText).monospacedDigit() }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Duration")
+                    Text(durationText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
             }
             Stepper(value: minutes, in: (flight.plan.durationMinutes < 60 ? 5 : 0)...55, step: 5) {
                 Text(Duration.seconds((flight.plan.durationMinutes % 60) * 60).formatted(.units(allowed: [.minutes], width: .wide)))
