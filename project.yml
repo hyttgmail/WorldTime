@@ -54,6 +54,8 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSupportsIndirectInputEvents: true
         NSSupportsLiveActivities: true
+        # Only Apple's HTTPS (Maps search): exempt, so no export compliance questions per build.
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alphapengwang.worldtime
@@ -118,6 +120,7 @@ targets:
         CFBundleLocalizations: *languages
         LSApplicationCategoryType: public.app-category.utilities
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_NAME: WorldTime
