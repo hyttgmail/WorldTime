@@ -87,17 +87,8 @@ enum SharedStore {
 
     /// Moves the scrub by whole hours, starting from live time when no scrub is active.
     static func shiftScrub(hours: Int, now: Date = .now) {
-        let live = TimeMath.topOfHour(now)
-        let base = scrub(at: now)?.target ?? live
-        let wanted = base.addingTimeInterval(TimeInterval(hours) * 3600)
-        let next = min(max(wanted, live.addingTimeInterval(-scrubRange)), live.addingTimeInterval(scrubRange))
-        // Back to live on reaching the current hour. Anywhere in that hour counts: a target set in
-        // the app need not sit on the hour, and its steps would never land on one exactly.
-        if next >= live, next < live.addingTimeInterval(3600) {
-            setScrub(target: nil)
-        } else {
-            setScrub(target: next, now: now)
-        }
+        let next = TimeMath.steppedTarget(from: scrub(at: now)?.target, hours: hours, now: now, range: scrubRange)
+        setScrub(target: next, now: now)
     }
 
     static func reloadWidgets() {

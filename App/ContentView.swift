@@ -5,6 +5,7 @@ struct ContentView: View {
     @EnvironmentObject private var settings: SettingsStore
     @EnvironmentObject private var scrub: ScrubModel
     @EnvironmentObject private var flight: FlightStore
+    @EnvironmentObject private var liveClock: LiveClock
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var showingFlight = ContentView.initialShowFlight
@@ -27,6 +28,12 @@ struct ContentView: View {
                             .disabled(store.cities.count < 2)
                         Button { showingFlight = true } label: { Label("Flight", systemImage: "airplane") }
                         Button { showingWidgetPreview = true } label: { Label("Widget Preview", systemImage: "rectangle.3.group") }
+                        if liveClock.isAvailable {
+                            // The cities on the Lock Screen and in the Dynamic Island, for up to eight hours.
+                            Toggle(isOn: Binding(get: { liveClock.isRunning }, set: { liveClock.setRunning($0) })) {
+                                Label("Live Activities", systemImage: "lock.iphone")
+                            }
+                        }
                         Divider()
                         Button { showingSettings = true } label: { Label("Settings", systemImage: "gearshape") }
                     } label: {
@@ -38,14 +45,6 @@ struct ContentView: View {
                     // and the HIG asks for both on every item that isn't text-only.
                     Button { showingPicker = true } label: { Label("Add City", systemImage: "plus") }
                 }
-                #if DEBUG
-                // PROBE, temporary: lets the Live Activity check be started on a phone.
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { LiveActivityProbe.start() } label: {
-                        Label { Text(verbatim: "Live Activity Probe") } icon: { Image(systemName: "clock.badge.questionmark") }
-                    }
-                }
-                #endif
             }
             .sheet(isPresented: $showingPicker) {
                 CityPickerView()

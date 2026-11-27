@@ -10,7 +10,7 @@
 		02B7B7C842A7BC30178C6158 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F56C646E7221E4B141B028F /* AppSettings.swift */; };
 		072DA499CCC13C171A733778 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */; };
 		0995711484054924EB4A8D9D /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D9A43FB3BB6DD0FD063AF8A /* AppModel.swift */; };
-		0D410FCFBD8105EE71549B7C /* LiveActivityProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = A384F60878E0DBD6EA1916C7 /* LiveActivityProbe.swift */; };
+		1871CE188FD12942867C7554 /* LiveClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95FD30EFDD42819DDA359F3 /* LiveClock.swift */; };
 		1FEF9FA54F44330BEE711DF3 /* ClockActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9534DA505F27C3556FF1A109 /* ClockActivity.swift */; };
 		207D7EF3216A52BD258A29AB /* LayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02548AB4D26DEFC387296000 /* LayoutTests.swift */; };
 		20DB02885C445213BEFB0C24 /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
@@ -145,7 +145,6 @@
 		9534DA505F27C3556FF1A109 /* ClockActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockActivity.swift; sourceTree = "<group>"; };
 		9E5181754FD16C2D92F5C834 /* ScrubTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubTests.swift; sourceTree = "<group>"; };
 		A3137002DA51E9583BD0638B /* WorldTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WorldTime.entitlements; sourceTree = "<group>"; };
-		A384F60878E0DBD6EA1916C7 /* LiveActivityProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityProbe.swift; sourceTree = "<group>"; };
 		A70E969AA5EEFC3D6088E01D /* OverviewPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewPane.swift; sourceTree = "<group>"; };
 		A99AE754B1AB9AB227B8134E /* WorldTimeWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WorldTimeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B30F8BC9BD63942B4A3F3AAC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -156,6 +155,7 @@
 		DAA2E574D60A312162AAFD14 /* WorldTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeApp.swift; sourceTree = "<group>"; };
 		DE1E6F1BCF2717B2E64E7C17 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F2F3C7BB9504DB0E0348F2AB /* ScrubberPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrubberPanel.swift; sourceTree = "<group>"; };
+		F95FD30EFDD42819DDA359F3 /* LiveClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveClock.swift; sourceTree = "<group>"; };
 		FA9B36CDBEC96CB63F9144F7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FAB7A827BDA6512E2C5C7261 /* WorldTimeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WorldTimeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCA4A3E11F8566EACD4EC388 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -189,7 +189,7 @@
 				92DFEF6FCCB202504DDB9A96 /* FlightStore.swift */,
 				5A810EA9B1441C4D4DBDFC8B /* FlightView.swift */,
 				3C1192DBE2740A2D1B56D8B4 /* Info.plist */,
-				A384F60878E0DBD6EA1916C7 /* LiveActivityProbe.swift */,
+				F95FD30EFDD42819DDA359F3 /* LiveClock.swift */,
 				378DD0119016D8720085CBDD /* MeetingFinder.swift */,
 				A70E969AA5EEFC3D6088E01D /* OverviewPane.swift */,
 				318E2C98072CAA48E3DB8814 /* PlaceSearch.swift */,
@@ -495,7 +495,7 @@
 				6651FDD77A675737A8B47A0C /* DayStrip.swift in Sources */,
 				79082B57C775070456124E3A /* FlightStore.swift in Sources */,
 				9D6774E76F6BD9C9315A494D /* FlightView.swift in Sources */,
-				0D410FCFBD8105EE71549B7C /* LiveActivityProbe.swift in Sources */,
+				1871CE188FD12942867C7554 /* LiveClock.swift in Sources */,
 				92DA3B9EE90E8AA279EACBCC /* MeetingFinder.swift in Sources */,
 				9FFC8C1E9571DE4144656170 /* OverviewPane.swift in Sources */,
 				AD9AF0D0855CAB759238A7B7 /* Palette.swift in Sources */,

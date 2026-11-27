@@ -1,28 +1,44 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// PROBE, to be replaced by the real layout: answers one question on a locked device, namely
-/// which kinds of time text keep advancing in a Live Activity while the app sends no update.
+/// The Lock Screen banner and Dynamic Island: up to four cities in live time, with buttons to
+/// look an hour earlier or later.
+///
+/// Live times are `Text(.currentDate, format:)` with seconds. Checked on a locked iPhone
+/// (2026-11-26): that text keeps the right time with no update from the app, while the same text
+/// formatted to hours and minutes stays on the minute it was drawn in. It takes its time zone
+/// from the environment and ignores the one in the format style. Hence iOS 18, and no sun or
+/// moon and no day badge here: nothing would redraw them when they change.
 @available(iOS 18.0, *)
 struct ClockLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ClockActivityAttributes.self) { context in
-            ProbeBanner(state: context.state)
+            ClockBanner(state: context.state, isStale: context.isStale)
                 .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .padding(.vertical, 12)
         } dynamicIsland: { context in
-            DynamicIsland {
+            let state = context.state
+            let target = state.preview(isStale: context.isStale)
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    ProbeBanner(state: context.state)
+                    ClockBanner(state: state, isStale: context.isStale)
+                        .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                Text(.currentDate, format: ProbeFormat.seconds(.current))
-                    .monospacedDigit()
+                if let city = state.cities.first {
+                    Text(city.shortName)
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                }
             } compactTrailing: {
-                Text(Date(), format: ProbeFormat.seconds(.current))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                if let city = state.cities.first {
+                    ClockTime(timeZone: city.timeZone, target: target, locale: state.locale)
+                        .font(.caption2.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(target == nil ? Color.primary : state.accentColor)
+                }
             } minimal: {
                 Image(systemName: "clock")
             }
@@ -30,46 +46,137 @@ struct ClockLiveActivity: Widget {
     }
 }
 
+extension ClockActivityAttributes.ContentState {
+    var locale: Locale { Locale(identifier: localeID) }
+    var accentColor: Color { (AppSettings.Accent(rawValue: accent) ?? .orange).color }
+}
+
+/// One city's time: advancing by itself in live time, a fixed hour and minute in a preview.
 @available(iOS 18.0, *)
-private enum ProbeFormat {
-    static func seconds(_ tz: TimeZone) -> Date.FormatStyle {
-        var style = Date.FormatStyle().hour().minute().second()
-        style.timeZone = tz
-        return style
+private struct ClockTime: View {
+    let timeZone: TimeZone
+    let target: Date?
+    let locale: Locale
+
+    var body: some View {
+        Group {
+            if let target {
+                Text(target, format: style.hour().minute())
+            } else {
+                Text(.currentDate, format: style.hour().minute().second())
+            }
+        }
+        // The live text reads the zone and the hour cycle here; a fixed one reads them from the style.
+        .environment(\.timeZone, timeZone)
+        .environment(\.locale, locale)
+        .lineLimit(1)
     }
 
-    static func minutes(_ tz: TimeZone) -> Date.FormatStyle {
-        var style = Date.FormatStyle().hour().minute()
-        style.timeZone = tz
+    private var style: Date.FormatStyle {
+        var style = Date.FormatStyle(locale: locale)
+        style.timeZone = timeZone
         return style
     }
 }
 
 @available(iOS 18.0, *)
-private struct ProbeBanner: View {
+private struct ClockBanner: View {
     let state: ClockActivityAttributes.ContentState
+    let isStale: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            row("auto, seconds") { Text(.currentDate, format: ProbeFormat.seconds(.current)) }
-            row("auto, minutes") { Text(.currentDate, format: ProbeFormat.minutes(.current)) }
-            row("fixed at render") { Text(Date(), format: ProbeFormat.seconds(.current)) }
-            row("since render") { Text(Date(), style: .timer) }
-            ForEach(state.cities) { city in
-                // The style's own time zone, then the environment's: which one the system honours.
-                row(city.name + ", style") { Text(.currentDate, format: ProbeFormat.minutes(city.timeZone)) }
-                row(city.name + ", env") { Text(.currentDate, format: ProbeFormat.minutes(.current)) }
-                    .environment(\.timeZone, city.timeZone)
+        let target = state.preview(isStale: isStale)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                header(target: target)
+                Spacer(minLength: 4)
+                if target != nil {
+                    Button(intent: ClockActivityNowIntent()) { pill(Text("Now")) }
+                        .buttonStyle(.plain)
+                }
+                // Earlier, then later: the pair mirrors in right-to-left languages.
+                stepButton(-1)
+                stepButton(1)
+            }
+            if state.cities.isEmpty {
+                Text("Add cities in the app")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                cityGrid(target: target)
             }
         }
-        .font(.system(size: 12, weight: .medium))
     }
 
-    private func row(_ label: String, @ViewBuilder value: () -> Text) -> some View {
-        HStack {
-            Text(verbatim: label).foregroundStyle(.secondary)
-            Spacer()
-            value().monospacedDigit()
+    /// "Preview 23:00", on the device's own clock, so a preview never reads as live time.
+    @ViewBuilder private func header(target: Date?) -> some View {
+        if let target {
+            let time = target.formatted(Date.FormatStyle(locale: state.locale).hour().minute())
+            Label {
+                Text("Preview \(time)").monospacedDigit()
+            } icon: {
+                Image(systemName: "clock.arrow.circlepath")
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(state.accentColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        } else {
+            Label("World Time", systemImage: "globe")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
+    private func stepButton(_ hours: Int) -> some View {
+        let now = Date()
+        return Button(intent: ClockActivityShiftIntent(hours: hours)) {
+            pill(Text(TimeMath.deltaLabel(from: now, to: now.addingTimeInterval(TimeInterval(hours) * 3600))).monospacedDigit())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(hours < 0 ? "Earlier" : "Later"))
+    }
+
+    private func pill(_ text: Text) -> some View {
+        text
+            .font(.footnote.weight(.semibold))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 28)
+            .background(Capsule().fill(.fill.secondary))
+    }
+
+    /// Two columns, so four cities take two rows and the banner stays under the Lock Screen's
+    /// height limit; a single city gets the width to itself.
+    private func cityGrid(target: Date?) -> some View {
+        let columns = state.cities.count == 1 ? 1 : 2
+        let rows = stride(from: 0, to: state.cities.count, by: columns).map {
+            Array(state.cities[$0..<min($0 + columns, state.cities.count)])
+        }
+        return Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                GridRow {
+                    ForEach(row) { city in
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(city.name)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                            ClockTime(timeZone: city.timeZone, target: target, locale: state.locale)
+                                .font(.system(size: 22, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                                .minimumScaleFactor(0.6)
+                                .foregroundStyle(target == nil ? Color.primary : state.accentColor)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    ForEach(row.count..<columns, id: \.self) { _ in
+                        Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                    }
+                }
+            }
         }
     }
 }

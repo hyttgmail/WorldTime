@@ -6,6 +6,7 @@ struct WorldTimeApp: App {
     @StateObject private var settings = SettingsStore()
     @StateObject private var scrub = ScrubModel()
     @StateObject private var flight = FlightStore()
+    @StateObject private var liveClock = LiveClock()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
@@ -15,6 +16,13 @@ struct WorldTimeApp: App {
                 .environmentObject(settings)
                 .environmentObject(scrub)
                 .environmentObject(flight)
+                .environmentObject(liveClock)
+                // What the Live Activity shows: the first cities, the accent, the time format,
+                // and whether Local Time is among them.
+                .onChange(of: store.cities) { _, _ in liveClock.refresh() }
+                .onChange(of: settings.accent) { _, _ in liveClock.refresh() }
+                .onChange(of: settings.hourCycle) { _, _ in liveClock.refresh() }
+                .onChange(of: settings.showsLocalOnLockScreen) { _, _ in liveClock.refresh() }
                 .tint(settings.accent.color)
                 // Not `preferredColorScheme`: going back to nil leaves an open sheet in the old scheme.
                 .onChange(of: settings.appearance, initial: true) { _, appearance in
@@ -27,13 +35,18 @@ struct WorldTimeApp: App {
                         // A widget may have changed or ended the preview while the app was away.
                         scrub.adoptShared()
                         store.reloadAnchor()
+                        // It may have ended meanwhile, and the local time zone may have changed.
+                        liveClock.sync()
+                        liveClock.refresh()
+                        #if DEBUG
+                        liveClock.startDemoIfRequested()
+                        #endif
                     } else {
                         scrub.flush()
                     }
                 }
                 #if DEBUG
                 .task { await SnapshotExporter.runIfRequested() }
-                .task { LiveActivityProbe.runIfRequested() }
                 #endif
         }
     }

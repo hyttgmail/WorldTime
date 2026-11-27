@@ -22,6 +22,17 @@ enum TimeMath {
         }
     }
 
+    /// Where a whole-hour step takes a preview: `hours` from `base` (from the current hour when
+    /// nothing is previewed), held within `range` of now. Nil, live time, on reaching the current
+    /// hour. Anywhere in that hour counts: a preview set in the app need not sit on the hour, and
+    /// its steps would never land on one exactly.
+    static func steppedTarget(from base: Date?, hours: Int, now: Date, range: TimeInterval) -> Date? {
+        let live = topOfHour(now)
+        let wanted = (base ?? live).addingTimeInterval(TimeInterval(hours) * 3600)
+        let next = min(max(wanted, live.addingTimeInterval(-range)), live.addingTimeInterval(range))
+        return next >= live && next < live.addingTimeInterval(3600) ? nil : next
+    }
+
     /// The locale's hour pattern without its quoted literals: "h a", "HH" (German "HH 'Uhr'"),
     /// "B h" (Hindi, Urdu and Chinese in Taiwan name the part of the day instead of AM/PM).
     private static var hourPattern: String {
