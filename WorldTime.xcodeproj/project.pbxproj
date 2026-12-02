@@ -27,7 +27,6 @@
 		501A47C5CD73437AE3FBB866 /* Cities.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3F6150DA61E956D1C732101B /* Cities.xcstrings */; };
 		514C71DDED645024EAFCC4BA /* ScrubTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E5181754FD16C2D92F5C834 /* ScrubTests.swift */; };
 		53FC7AB7DB52304F5B75EFF4 /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0849B6C921177D923491ADBB /* LoginItem.swift */; };
-		5EAA043D9511E9F7A9D7113C /* PlaceSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51BFECDE29D70DCD43F1D6A0 /* PlaceSearchTests.swift */; };
 		61567A414F141B273D0E581C /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		6229B7544B4B799FB64C5A70 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E40BFE0A92C72F85CE351E /* Palette.swift */; };
 		6651FDD77A675737A8B47A0C /* DayStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92F2592D9198624AEDDCC662 /* DayStrip.swift */; };
@@ -35,7 +34,6 @@
 		6881B639D3E181059996CF6D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30F8BC9BD63942B4A3F3AAC /* ContentView.swift */; };
 		72B7B709A08DAD0E53142145 /* CityPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC3497C625ED62DD0964783 /* CityPickerView.swift */; };
 		7405134ACEF39DFF302344DA /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4145D6C5C2FB49C68B7D7118 /* SharedStore.swift */; };
-		785D9A613952CE3C396A2AF1 /* PlaceSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318E2C98072CAA48E3DB8814 /* PlaceSearch.swift */; };
 		79082B57C775070456124E3A /* FlightStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DFEF6FCCB202504DDB9A96 /* FlightStore.swift */; };
 		7D02CFFD9D4FAA4C043CFBA9 /* CityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 919DD8130CE8581D8D8946C4 /* CityStore.swift */; };
 		81A483F93DDC24F84DFDB63C /* HorizontalScroll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E3B305E5A72DA7F842D130 /* HorizontalScroll.swift */; };
@@ -74,7 +72,6 @@
 		D5DF2BAA985F0B123CD645F3 /* TimeMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */; };
 		DB4CB0DE3A61F3615733C745 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */; };
 		DDB6474CB506035D41562A8C /* City.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CFD90D4334BC7F8F4D3EEAE /* City.swift */; };
-		DF19A38F3D9FE3562337684A /* PlaceSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318E2C98072CAA48E3DB8814 /* PlaceSearch.swift */; };
 		DF25FD35CBBE9B0DF55AA991 /* FlightStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DFEF6FCCB202504DDB9A96 /* FlightStore.swift */; };
 		E52C6C0250DA86E3EF6E2FC2 /* LockScreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB7C6D276F0D25903FCB591 /* LockScreenTests.swift */; };
 		E5F54074CC7EDD82F1448D15 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B601E03BE533957F033AA6 /* SettingsStore.swift */; };
@@ -128,7 +125,6 @@
 		28B601E03BE533957F033AA6 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		2C59B76DD4BDAFEEC2C804AC /* WorldTimeMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldTimeMacApp.swift; sourceTree = "<group>"; };
 		2F56C646E7221E4B141B028F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
-		318E2C98072CAA48E3DB8814 /* PlaceSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearch.swift; sourceTree = "<group>"; };
 		336CDC4F1FB3E8B3758EFA5C /* TimeMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeMath.swift; sourceTree = "<group>"; };
 		33EEEFC1C2F919E4D4D69F2B /* WidgetPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPreviewView.swift; sourceTree = "<group>"; };
 		378DD0119016D8720085CBDD /* MeetingFinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingFinder.swift; sourceTree = "<group>"; };
@@ -146,7 +142,6 @@
 		4BD32A7A6EAC3EFE747CB5CB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		4CC3497C625ED62DD0964783 /* CityPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityPickerView.swift; sourceTree = "<group>"; };
 		4F9C0E3146EC85D7BE8FC639 /* WidgetIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
-		51BFECDE29D70DCD43F1D6A0 /* PlaceSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchTests.swift; sourceTree = "<group>"; };
 		5A810EA9B1441C4D4DBDFC8B /* FlightView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightView.swift; sourceTree = "<group>"; };
 		6080D3325B5E673FB77ED0C0 /* WidgetPlacementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPlacementTests.swift; sourceTree = "<group>"; };
 		60E3B305E5A72DA7F842D130 /* HorizontalScroll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorizontalScroll.swift; sourceTree = "<group>"; };
@@ -218,7 +213,6 @@
 				F95FD30EFDD42819DDA359F3 /* LiveClock.swift */,
 				378DD0119016D8720085CBDD /* MeetingFinder.swift */,
 				A70E969AA5EEFC3D6088E01D /* OverviewPane.swift */,
-				318E2C98072CAA48E3DB8814 /* PlaceSearch.swift */,
 				9A819771A155DE4B22B0B898 /* PrivacyInfo.xcprivacy */,
 				F2F3C7BB9504DB0E0348F2AB /* ScrubberPanel.swift */,
 				71EAC892698C284CF72A58FB /* ScrubModel.swift */,
@@ -280,7 +274,6 @@
 				79B877BBC18DB0AF474E9E5D /* FlightTests.swift */,
 				02548AB4D26DEFC387296000 /* LayoutTests.swift */,
 				FFB7C6D276F0D25903FCB591 /* LockScreenTests.swift */,
-				51BFECDE29D70DCD43F1D6A0 /* PlaceSearchTests.swift */,
 				9E5181754FD16C2D92F5C834 /* ScrubTests.swift */,
 				3B31EAC02FFDCB51B3B8B447 /* SettingsTests.swift */,
 				C943269BEC3B79256011983C /* TestSupport.swift */,
@@ -533,7 +526,6 @@
 				92DA3B9EE90E8AA279EACBCC /* MeetingFinder.swift in Sources */,
 				9FFC8C1E9571DE4144656170 /* OverviewPane.swift in Sources */,
 				AD9AF0D0855CAB759238A7B7 /* Palette.swift in Sources */,
-				DF19A38F3D9FE3562337684A /* PlaceSearch.swift in Sources */,
 				BA66F8E976C0F3409855C61A /* ScrubModel.swift in Sources */,
 				FEACC645B05E9E5EC2615FBA /* ScrubberPanel.swift in Sources */,
 				D04C5D59AABAE89A941A88EA /* SettingsStore.swift in Sources */,
@@ -567,7 +559,6 @@
 				B5C6AEF6A47A0421F63C4823 /* MeetingFinder.swift in Sources */,
 				BE1B07BE2C22F1C0732A0DFD /* MenuBar.swift in Sources */,
 				6229B7544B4B799FB64C5A70 /* Palette.swift in Sources */,
-				785D9A613952CE3C396A2AF1 /* PlaceSearch.swift in Sources */,
 				E5F54074CC7EDD82F1448D15 /* SettingsStore.swift in Sources */,
 				88F3124A8E979A529733C1C8 /* SharedStore.swift in Sources */,
 				D5DF2BAA985F0B123CD645F3 /* TimeMath.swift in Sources */,
@@ -602,7 +593,6 @@
 				F28977283185D0779B4A64BC /* FlightTests.swift in Sources */,
 				207D7EF3216A52BD258A29AB /* LayoutTests.swift in Sources */,
 				E52C6C0250DA86E3EF6E2FC2 /* LockScreenTests.swift in Sources */,
-				5EAA043D9511E9F7A9D7113C /* PlaceSearchTests.swift in Sources */,
 				514C71DDED645024EAFCC4BA /* ScrubTests.swift in Sources */,
 				072DA499CCC13C171A733778 /* SettingsTests.swift in Sources */,
 				068B3743C1A12603815E335B /* TestSupport.swift in Sources */,
@@ -697,7 +687,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 23H5ZX4T2P;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -767,7 +757,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 23H5ZX4T2P;
 				ENABLE_NS_ASSERTIONS = NO;

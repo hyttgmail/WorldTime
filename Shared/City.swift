@@ -10,9 +10,7 @@ struct City: Identifiable, Hashable, Codable, Sendable {
     let nameZH: String
     /// ISO region code used to show a localized country name; nil for UTC / Local.
     let region: String?
-    /// 3-letter label for tight layouts (lock screen, small widget). A place added from a map
-    /// search has no such code and carries its name here: a code made up from its letters would
-    /// collide (San Diego, San Antonio) or mean nothing in a script without capitals.
+    /// 3-letter label for tight layouts (lock screen, small widget).
     let code: String
     /// IANA time zone identifier; ignored for the `local` pseudo-city.
     let tzID: String
@@ -20,17 +18,6 @@ struct City: Identifiable, Hashable, Codable, Sendable {
     static let localID = "local"
 
     var isLocal: Bool { id == City.localID }
-
-    /// A place added from a map search rather than taken from the built-in catalog.
-    var isCustom: Bool { id.hasPrefix(City.customPrefix) }
-
-    static let customPrefix = "map|"
-
-    /// A map-search place. Its name is kept as the search returned it, in the language of that day.
-    static func custom(name: String, region: String?, timeZone: TimeZone) -> City {
-        City(id: "\(customPrefix)\(timeZone.identifier)|\(name)", nameEN: name, nameZH: name,
-             region: region, code: name, tzID: timeZone.identifier)
-    }
 
     var timeZone: TimeZone {
         if isLocal { return .current }
@@ -103,8 +90,6 @@ enum CityNames {
 
     private static func resolve(_ city: City) -> String {
         if city.isLocal { return String(localized: "Local Time") }
-        // Before the zone-based name below, which would rename the place to its zone's city.
-        if city.isCustom { return city.nameEN }
         if CityCatalog.tableNamed.contains(city.id) {
             return Bundle.main.localizedString(forKey: city.id, value: city.nameEN, table: "Cities")
         }
@@ -113,39 +98,6 @@ enum CityNames {
         exemplarCity.timeZone = city.timeZone
         let name = exemplarCity.string(from: Date(timeIntervalSinceReferenceDate: 0))
         return name.isEmpty ? city.nameEN : name
-    }
-}
-
-/// Places added from a map search, kept in the shared defaults. One is kept for good once added,
-/// even after it leaves the list: a widget configured with it must keep finding it, or it would
-/// quietly fall back to the cities of the app list.
-enum CustomCities {
-    private static let key = "customCities"
-    private static let lock = NSLock()
-    /// Decoded form of the stored data; compared by its bytes on every read, because the app
-    /// adds places while the widget extension keeps running.
-    nonisolated(unsafe) private static var decoded: (data: Data, cities: [City]) = (Data(), [])
-
-    static var all: [City] {
-        guard let data = SharedStore.defaults.data(forKey: key) else { return [] }
-        lock.lock()
-        defer { lock.unlock() }
-        if decoded.data != data {
-            decoded = (data, (try? JSONDecoder().decode([City].self, from: data)) ?? [])
-        }
-        return decoded.cities
-    }
-
-    static func city(id: String) -> City? {
-        guard id.hasPrefix(City.customPrefix) else { return nil }
-        return all.first { $0.id == id }
-    }
-
-    static func add(_ city: City) {
-        var cities = all
-        guard city.isCustom, !cities.contains(where: { $0.id == city.id }) else { return }
-        cities.append(city)
-        if let data = try? JSONEncoder().encode(cities) { SharedStore.defaults.set(data, forKey: key) }
     }
 }
 
@@ -160,7 +112,7 @@ enum CityCatalog {
 
     static let byID: [String: City] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
-    static func city(id: String) -> City? { byID[id] ?? CustomCities.city(id: id) }
+    static func city(id: String) -> City? { byID[id] }
 
     static func search(_ query: String) -> [City] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
@@ -168,9 +120,9 @@ enum CityCatalog {
         return sorted.filter { $0.searchText.contains(q) }
     }
 
-    /// Local first, then by localized name; places added from a map search are among them.
+    /// Local first, then by localized name.
     static var sorted: [City] {
-        let rest = (all.dropFirst() + CustomCities.all).sorted {
+        let rest = all.dropFirst().sorted {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
         return [local] + rest
